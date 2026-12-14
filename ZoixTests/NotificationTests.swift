@@ -2,7 +2,7 @@ import XCTest
 @testable import Zoix
 
 /// A class so the scheduler and the streak tracker see the same advancing date.
-final class ManualClock: ZoixClock {
+final class ManualClock: ZoixClock, @unchecked Sendable {
     var date: Date
     var calendar: Calendar
 
@@ -14,7 +14,7 @@ final class ManualClock: ZoixClock {
     func now() -> Date { date }
 }
 
-final class MemoryNotificationCenter: NotificationCenterClient {
+final class MemoryNotificationCenter: NotificationCenterClient, @unchecked Sendable {
     var status: NotificationAuthorization
     var grant = true
     private(set) var authorizationRequests = 0
@@ -76,12 +76,13 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try makeController(center: center, clock: clock)
+        let controller = try await makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
         await controller.setReminderTime(hour: 19, minute: 45)
 
-        let daily = try XCTUnwrap(await notification(center, ZoixNotificationID.dailyReminder))
+        let scheduledDaily = await notification(center, ZoixNotificationID.dailyReminder)
+        let daily = try XCTUnwrap(scheduledDaily)
         XCTAssertEqual(daily.title, NotificationCopy.dailyTitle)
         XCTAssertEqual(daily.body, NotificationCopy.dailyBody)
         XCTAssertEqual(daily.hour, 19)
@@ -94,9 +95,11 @@ final class NotificationTests: XCTestCase {
         XCTAssertEqual(components.hour, 19)
         XCTAssertEqual(components.minute, 45)
         XCTAssertNil(components.year)
-        XCTAssertEqual(await matching(center, ZoixNotificationID.dailyReminder).count, 1)
+        let dailyMatches = await matching(center, ZoixNotificationID.dailyReminder)
+        XCTAssertEqual(dailyMatches.count, 1)
 
-        let streak = try XCTUnwrap(await notification(center, ZoixNotificationID.streakAlert))
+        let scheduledStreak = await notification(center, ZoixNotificationID.streakAlert)
+        let streak = try XCTUnwrap(scheduledStreak)
         XCTAssertEqual(streak.hour, 19)
         XCTAssertEqual(streak.minute, 45)
         XCTAssertFalse(streak.repeats)
@@ -134,11 +137,12 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try makeController(center: center, clock: clock)
+        let controller = try await makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
 
-        let note = try XCTUnwrap(await notification(center, ZoixNotificationID.streakAlert))
+        let scheduled = await notification(center, ZoixNotificationID.streakAlert)
+        let note = try XCTUnwrap(scheduled)
         XCTAssertEqual(note.title, "Don't break your streak")
         XCTAssertEqual(note.year, 2026)
         XCTAssertEqual(note.month, 5)
@@ -148,13 +152,17 @@ final class NotificationTests: XCTestCase {
         XCTAssertEqual(note.minute, 0)
         XCTAssertFalse(note.repeats)
         XCTAssertTrue(note.body.contains("1 day"))
-        XCTAssertEqual(await controller.streakSummary, "1 day")
+        let summary = await controller.streakSummary
+        XCTAssertEqual(summary, "1 day")
 
         await controller.handleBecameActive()
-        let again = try XCTUnwrap(await notification(center, ZoixNotificationID.streakAlert))
+        let scheduledAgain = await notification(center, ZoixNotificationID.streakAlert)
+        let again = try XCTUnwrap(scheduledAgain)
         XCTAssertEqual(again.day, 3)
-        XCTAssertEqual(await matching(center, ZoixNotificationID.streakAlert).count, 1)
-        XCTAssertEqual(await controller.streak.count, 1)
+        let streakMatches = await matching(center, ZoixNotificationID.streakAlert)
+        XCTAssertEqual(streakMatches.count, 1)
+        let streak = await controller.streak
+        XCTAssertEqual(streak.count, 1)
     }
 
     func testStreakAlertIsForTodayOnlyWhenThatDayIsStillUnopened() async throws {
@@ -167,24 +175,27 @@ final class NotificationTests: XCTestCase {
 
         let morning = date(2026, 5, 2, 10, 0, calendar: calendar)
         await scheduler.reschedule(settings: settings, streak: streak, now: morning, calendar: calendar)
-        let today = try XCTUnwrap(await notification(center, ZoixNotificationID.streakAlert))
+        let scheduledToday = await notification(center, ZoixNotificationID.streakAlert)
+        let today = try XCTUnwrap(scheduledToday)
         XCTAssertEqual(today.day, 2)
         XCTAssertEqual(today.month, 5)
         XCTAssertTrue(today.body.contains("4 days"))
 
         let evening = date(2026, 5, 2, 19, 0, calendar: calendar)
         await scheduler.reschedule(settings: settings, streak: streak, now: evening, calendar: calendar)
-        XCTAssertNil(await notification(center, ZoixNotificationID.streakAlert))
+        let afterEvening = await notification(center, ZoixNotificationID.streakAlert)
+        XCTAssertNil(afterEvening)
     }
 
     func testStreakAlertRollsOverTheMonthAndTheYear() async throws {
         let calendar = utcCalendar()
         let may = ManualClock(date: date(2026, 5, 31, 15, 0, calendar: calendar), calendar: calendar)
         let mayCenter = MemoryNotificationCenter(status: .authorized)
-        let mayController = try makeController(center: mayCenter, clock: may)
+        let mayController = try await makeController(center: mayCenter, clock: may)
         await mayController.handleBecameActive()
         await mayController.setMasterEnabled(true)
-        let june = try XCTUnwrap(await notification(mayCenter, ZoixNotificationID.streakAlert))
+        let scheduledJune = await notification(mayCenter, ZoixNotificationID.streakAlert)
+        let june = try XCTUnwrap(scheduledJune)
         XCTAssertEqual(june.year, 2026)
         XCTAssertEqual(june.month, 6)
         XCTAssertEqual(june.day, 1)
@@ -192,10 +203,11 @@ final class NotificationTests: XCTestCase {
 
         let december = ManualClock(date: date(2026, 12, 31, 11, 0, calendar: calendar), calendar: calendar)
         let yearCenter = MemoryNotificationCenter(status: .authorized)
-        let yearController = try makeController(center: yearCenter, clock: december)
+        let yearController = try await makeController(center: yearCenter, clock: december)
         await yearController.handleBecameActive()
         await yearController.setMasterEnabled(true)
-        let newYear = try XCTUnwrap(await notification(yearCenter, ZoixNotificationID.streakAlert))
+        let scheduledYear = await notification(yearCenter, ZoixNotificationID.streakAlert)
+        let newYear = try XCTUnwrap(scheduledYear)
         XCTAssertEqual(newYear.year, 2027)
         XCTAssertEqual(newYear.month, 1)
         XCTAssertEqual(newYear.day, 1)
@@ -205,39 +217,49 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try makeController(center: center, clock: clock)
+        let controller = try await makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
         await controller.setMotivationalEnabled(true)
         XCTAssertEqual(center.authorizationRequests, 0)
-        XCTAssertTrue(await ids(center).contains(ZoixNotificationID.dailyReminder))
-        XCTAssertTrue(await ids(center).contains(ZoixNotificationID.streakAlert))
-        XCTAssertEqual(await motivationalNotes(center).count, 7)
+        var pending = await ids(center)
+        var encouragement = await motivationalNotes(center)
+        XCTAssertTrue(pending.contains(ZoixNotificationID.dailyReminder))
+        XCTAssertTrue(pending.contains(ZoixNotificationID.streakAlert))
+        XCTAssertEqual(encouragement.count, 7)
 
         await controller.setDailyReminderEnabled(false)
-        XCTAssertFalse(await ids(center).contains(ZoixNotificationID.dailyReminder))
-        XCTAssertTrue(await ids(center).contains(ZoixNotificationID.streakAlert))
-        XCTAssertEqual(await motivationalNotes(center).count, 7)
+        pending = await ids(center)
+        encouragement = await motivationalNotes(center)
+        XCTAssertFalse(pending.contains(ZoixNotificationID.dailyReminder))
+        XCTAssertTrue(pending.contains(ZoixNotificationID.streakAlert))
+        XCTAssertEqual(encouragement.count, 7)
 
         await controller.setStreakAlertsEnabled(false)
-        XCTAssertFalse(await ids(center).contains(ZoixNotificationID.streakAlert))
-        let onlyEncouragement = Set(await motivationalNotes(center).map(\.identifier))
-        XCTAssertEqual(await ids(center), onlyEncouragement)
-        XCTAssertEqual(onlyEncouragement.count, 7)
+        pending = await ids(center)
+        encouragement = await motivationalNotes(center)
+        XCTAssertFalse(pending.contains(ZoixNotificationID.streakAlert))
+        XCTAssertEqual(pending, Set(encouragement.map(\.identifier)))
+        XCTAssertEqual(encouragement.count, 7)
 
         await controller.setMotivationalEnabled(false)
-        XCTAssertTrue(await motivationalNotes(center).isEmpty)
-        XCTAssertTrue(await ids(center).isEmpty)
+        pending = await ids(center)
+        encouragement = await motivationalNotes(center)
+        XCTAssertTrue(encouragement.isEmpty)
+        XCTAssertTrue(pending.isEmpty)
 
         await controller.setDailyReminderEnabled(true)
         await controller.setStreakAlertsEnabled(true)
         await controller.setMotivationalEnabled(true)
-        XCTAssertTrue(await ids(center).contains(ZoixNotificationID.dailyReminder))
-        XCTAssertTrue(await ids(center).contains(ZoixNotificationID.streakAlert))
-        XCTAssertEqual(await motivationalNotes(center).count, 7)
+        pending = await ids(center)
+        encouragement = await motivationalNotes(center)
+        XCTAssertTrue(pending.contains(ZoixNotificationID.dailyReminder))
+        XCTAssertTrue(pending.contains(ZoixNotificationID.streakAlert))
+        XCTAssertEqual(encouragement.count, 7)
 
         await controller.setMasterEnabled(false)
-        XCTAssertTrue(await ids(center).isEmpty)
+        pending = await ids(center)
+        XCTAssertTrue(pending.isEmpty)
         let settings = await controller.settings
         XCTAssertTrue(settings.dailyReminderEnabled)
         XCTAssertTrue(settings.streakAlertsEnabled)
@@ -257,13 +279,16 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try makeController(center: center, clock: clock)
+        let controller = try await makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
 
-        XCTAssertFalse(await controller.settings.motivationalEnabled)
-        XCTAssertTrue(await motivationalNotes(center).isEmpty)
-        let daily = try XCTUnwrap(await notification(center, ZoixNotificationID.dailyReminder))
+        let settings = await controller.settings
+        let encouragement = await motivationalNotes(center)
+        XCTAssertFalse(settings.motivationalEnabled)
+        XCTAssertTrue(encouragement.isEmpty)
+        let scheduledDaily = await notification(center, ZoixNotificationID.dailyReminder)
+        let daily = try XCTUnwrap(scheduledDaily)
         XCTAssertEqual(daily.hour, 18)
         XCTAssertEqual(daily.minute, 0)
         XCTAssertTrue(daily.repeats)
@@ -273,7 +298,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try makeController(center: center, clock: clock)
+        let controller = try await makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
         await controller.setDailyReminderEnabled(false)
@@ -305,33 +330,42 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 4, 1, 12, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .notDetermined)
-        let controller = try makeController(center: center, clock: clock)
-        XCTAssertTrue(await controller.shouldShowExplainer)
+        let controller = try await makeController(center: center, clock: clock)
+        let showsExplainer = await controller.shouldShowExplainer
+        XCTAssertTrue(showsExplainer)
         await controller.handleBecameActive()
         XCTAssertEqual(center.authorizationRequests, 0)
-        XCTAssertTrue(await ids(center).isEmpty)
+        var pending = await ids(center)
+        XCTAssertTrue(pending.isEmpty)
 
         await controller.declineExplainer()
-        XCTAssertFalse(await controller.shouldShowExplainer)
+        let stillShowing = await controller.shouldShowExplainer
+        let settings = await controller.settings
+        pending = await ids(center)
+        XCTAssertFalse(stillShowing)
         XCTAssertEqual(center.authorizationRequests, 0)
-        XCTAssertFalse(await controller.settings.masterEnabled)
-        XCTAssertTrue(await ids(center).isEmpty)
+        XCTAssertFalse(settings.masterEnabled)
+        XCTAssertTrue(pending.isEmpty)
     }
 
     func testAllowingNotificationsRequestsAuthorizationOnce() async throws {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 4, 1, 12, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .notDetermined)
-        let controller = try makeController(center: center, clock: clock)
+        let controller = try await makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.allowFromExplainer()
 
+        let showsExplainer = await controller.shouldShowExplainer
+        let settings = await controller.settings
+        let daily = await notification(center, ZoixNotificationID.dailyReminder)
+        let encouragement = await motivationalNotes(center)
         XCTAssertEqual(center.authorizationRequests, 1)
-        XCTAssertFalse(await controller.shouldShowExplainer)
-        XCTAssertTrue(await controller.settings.masterEnabled)
-        XCTAssertFalse(await controller.settings.motivationalEnabled)
-        XCTAssertNotNil(await notification(center, ZoixNotificationID.dailyReminder))
-        XCTAssertTrue(await motivationalNotes(center).isEmpty)
+        XCTAssertFalse(showsExplainer)
+        XCTAssertTrue(settings.masterEnabled)
+        XCTAssertFalse(settings.motivationalEnabled)
+        XCTAssertNotNil(daily)
+        XCTAssertTrue(encouragement.isEmpty)
     }
 
     func testDeniedPermissionSchedulesNothing() async throws {
@@ -339,25 +373,31 @@ final class NotificationTests: XCTestCase {
         let clock = ManualClock(date: date(2026, 4, 1, 12, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .notDetermined)
         center.grant = false
-        let controller = try makeController(center: center, clock: clock)
+        let controller = try await makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.allowFromExplainer()
 
+        let deniedSettings = await controller.settings
+        let deniedAuthorization = await controller.authorization
+        var pending = await ids(center)
         XCTAssertEqual(center.authorizationRequests, 1)
-        XCTAssertFalse(await controller.settings.masterEnabled)
-        XCTAssertEqual(await controller.authorization, .denied)
-        XCTAssertTrue(await ids(center).isEmpty)
+        XCTAssertFalse(deniedSettings.masterEnabled)
+        XCTAssertEqual(deniedAuthorization, .denied)
+        XCTAssertTrue(pending.isEmpty)
 
         center.grant = true
         center.status = .authorized
         await controller.setMasterEnabled(true)
+        pending = await ids(center)
         XCTAssertEqual(center.authorizationRequests, 1)
-        XCTAssertFalse(await ids(center).isEmpty)
+        XCTAssertFalse(pending.isEmpty)
 
         center.status = .denied
         await controller.refresh()
-        XCTAssertEqual(await controller.authorization, .denied)
-        XCTAssertTrue(await ids(center).isEmpty)
+        let refreshedAuthorization = await controller.authorization
+        pending = await ids(center)
+        XCTAssertEqual(refreshedAuthorization, .denied)
+        XCTAssertTrue(pending.isEmpty)
     }
 
     func testDailyReminderCopyDescribesReadingTheWordAndUpdates() {
@@ -403,8 +443,9 @@ final class NotificationTests: XCTestCase {
         XCTAssertFalse(clamped.motivationalEnabled)
     }
 
-    private func makeController(center: MemoryNotificationCenter, clock: ManualClock) throws -> NotificationController {
-        NotificationController(center: center, defaults: try makeDefaults(), clock: clock)
+    private func makeController(center: MemoryNotificationCenter, clock: ManualClock) async throws -> NotificationController {
+        let defaults = try makeDefaults()
+        return await NotificationController(center: center, defaults: defaults, clock: clock)
     }
 
     private func makeDefaults() throws -> UserDefaults {
