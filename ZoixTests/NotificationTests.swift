@@ -64,6 +64,8 @@ final class MemoryStreakStore: StreakStoring {
 final class RecordingPushStart: RemotePushStarting {
     nonisolated(unsafe) var allows = 0
 
+    nonisolated init() {}
+
     func notificationsWereAllowed() async {
         allows += 1
     }
@@ -84,7 +86,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try await makeController(center: center, clock: clock)
+        let controller = try makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
         await controller.setReminderTime(hour: 19, minute: 45)
@@ -142,7 +144,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try await makeController(center: center, clock: clock)
+        let controller = try makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
 
@@ -189,7 +191,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let may = ManualClock(date: date(2026, 5, 31, 15, 0, calendar: calendar), calendar: calendar)
         let mayCenter = MemoryNotificationCenter(status: .authorized)
-        let mayController = try await makeController(center: mayCenter, clock: may)
+        let mayController = try makeController(center: mayCenter, clock: may)
         await mayController.handleBecameActive()
         await mayController.setMasterEnabled(true)
         let june = try XCTUnwrap(await notification(mayCenter, ZoixNotificationID.streakAlert))
@@ -200,7 +202,7 @@ final class NotificationTests: XCTestCase {
 
         let december = ManualClock(date: date(2026, 12, 31, 11, 0, calendar: calendar), calendar: calendar)
         let yearCenter = MemoryNotificationCenter(status: .authorized)
-        let yearController = try await makeController(center: yearCenter, clock: december)
+        let yearController = try makeController(center: yearCenter, clock: december)
         await yearController.handleBecameActive()
         await yearController.setMasterEnabled(true)
         let newYear = try XCTUnwrap(await notification(yearCenter, ZoixNotificationID.streakAlert))
@@ -213,7 +215,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try await makeController(center: center, clock: clock)
+        let controller = try makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
         await controller.setMotivationalEnabled(true)
@@ -265,7 +267,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try await makeController(center: center, clock: clock)
+        let controller = try makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
 
@@ -281,7 +283,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 5, 2, 10, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .authorized)
-        let controller = try await makeController(center: center, clock: clock)
+        let controller = try makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.setMasterEnabled(true)
         await controller.setDailyReminderEnabled(false)
@@ -313,7 +315,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 4, 1, 12, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .notDetermined)
-        let controller = try await makeController(center: center, clock: clock)
+        let controller = try makeController(center: center, clock: clock)
         XCTAssertTrue(await controller.shouldShowExplainer)
         await controller.handleBecameActive()
         XCTAssertEqual(center.authorizationRequests, 0)
@@ -330,7 +332,7 @@ final class NotificationTests: XCTestCase {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 4, 1, 12, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .notDetermined)
-        let controller = try await makeController(center: center, clock: clock)
+        let controller = try makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.allowFromExplainer()
 
@@ -347,7 +349,7 @@ final class NotificationTests: XCTestCase {
         let clock = ManualClock(date: date(2026, 4, 1, 12, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .notDetermined)
         center.grant = false
-        let controller = try await makeController(center: center, clock: clock)
+        let controller = try makeController(center: center, clock: clock)
         await controller.handleBecameActive()
         await controller.allowFromExplainer()
 
@@ -411,7 +413,6 @@ final class NotificationTests: XCTestCase {
         XCTAssertFalse(clamped.motivationalEnabled)
     }
 
-    @MainActor
     private func makeController(
         center: MemoryNotificationCenter,
         clock: ManualClock,
@@ -420,13 +421,12 @@ final class NotificationTests: XCTestCase {
         NotificationController(center: center, defaults: try makeDefaults(), clock: clock, push: push ?? RecordingPushStart())
     }
 
-    @MainActor
     func testRemoteRegistrationStartsOnlyAfterPermission() async throws {
         let calendar = utcCalendar()
         let clock = ManualClock(date: date(2026, 4, 1, 12, 0, calendar: calendar), calendar: calendar)
         let center = MemoryNotificationCenter(status: .notDetermined)
         let push = RecordingPushStart()
-        let controller = try await makeController(center: center, clock: clock, push: push)
+        let controller = try makeController(center: center, clock: clock, push: push)
         await controller.handleBecameActive()
         await controller.declineExplainer()
         XCTAssertEqual(push.allows, 0)
@@ -437,7 +437,7 @@ final class NotificationTests: XCTestCase {
         let denied = MemoryNotificationCenter(status: .notDetermined)
         denied.grant = false
         let deniedPush = RecordingPushStart()
-        let deniedController = try await makeController(center: denied, clock: clock, push: deniedPush)
+        let deniedController = try makeController(center: denied, clock: clock, push: deniedPush)
         await deniedController.allowFromExplainer()
         XCTAssertEqual(deniedPush.allows, 0)
     }
