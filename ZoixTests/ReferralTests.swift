@@ -132,7 +132,8 @@ final class ReferralModelTests: XCTestCase {
         XCTAssertEqual(store.pendingCode, "FRIEND1")
         XCTAssertEqual(model.statusMessage, ReferralCopy.pendingSaved)
         XCTAssertTrue(api.redeemed.isEmpty)
-        XCTAssertFalse(await model.receive(URL(string: "https://zoix.ai/notes")!, isSignedIn: false))
+        let ignored = await model.receive(URL(string: "https://zoix.ai/notes")!, isSignedIn: false)
+        XCTAssertFalse(ignored)
 
         await model.load(isSignedIn: true)
         XCTAssertEqual(api.redeemed, ["FRIEND1"])
