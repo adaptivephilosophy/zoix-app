@@ -1,0 +1,36 @@
+name: ASC read-only status 1.0.1
+
+# Status only. Runs GET requests against App Store Connect and changes nothing.
+# Reuses ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_P8. Adds no secrets.
+on:
+  push:
+    branches: [ops/asc-readonly-check-1-0-1]
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: pip install --quiet "pyjwt[crypto]" requests
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          echo "::add-mask::$ASC_KEY_ID"
+          echo "::add-mask::$ASC_ISSUER_ID"
+          python3 scripts/install-asc-key.py
+      - name: Read status
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/asc_readonly_status_1_0_1.py
+      - name: Remove API key
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/private_keys"
