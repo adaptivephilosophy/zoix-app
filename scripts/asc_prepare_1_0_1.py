@@ -25,7 +25,7 @@ MODE = sys.argv[1] if len(sys.argv) > 1 else "apply"
 def token():
     key = Path(os.environ["ASC_KEY_PATH"]).read_text()
     now = int(time.time())
-    return jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": now + 1000, "aud": "appstoreconnect-v1"},
+    return jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": now - 30, "exp": now + 900, "aud": "appstoreconnect-v1"},
                       key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
 
 S = requests.Session()

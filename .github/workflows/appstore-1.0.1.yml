@@ -9,6 +9,7 @@ on:
     paths:
       - .github/workflows/appstore-1.0.1.yml
       - scripts/asc_prepare_1_0_1.py
+      - scripts/asc_create_1_0_1.rb
       - store-assets/v1.0.1/**
   workflow_dispatch:
     inputs:
@@ -40,6 +41,17 @@ jobs:
           echo "::add-mask::$ASC_KEY_ID"
           echo "::add-mask::$ASC_ISSUER_ID"
           python3 scripts/install-asc-key.py
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Install fastlane
+        run: bundle install --jobs 4
+      - name: Create version 1.0.1 if missing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: bundle exec ruby scripts/asc_create_1_0_1.rb
       - name: Prepare version 1.0.1
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
