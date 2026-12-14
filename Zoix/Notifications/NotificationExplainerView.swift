@@ -15,6 +15,7 @@ struct NotificationExplainerView: View {
                     point(NotificationCopy.explainerDailyTitle, NotificationCopy.explainerDailyBody)
                     point(NotificationCopy.explainerStreakTitle, NotificationCopy.explainerStreakBody)
                     point(NotificationCopy.explainerEncouragementTitle, NotificationCopy.explainerEncouragementBody)
+                    point(NotificationCopy.explainerFoundationTitle, NotificationCopy.explainerFoundationBody)
                     Text(NotificationCopy.explainerClosing)
                         .font(.body)
                         .foregroundStyle(ZoixPalette.primaryText)

@@ -61,6 +61,14 @@ final class MemoryStreakStore: StreakStoring {
     }
 }
 
+final class RecordingPushStart: RemotePushStarting {
+    nonisolated(unsafe) var allows = 0
+
+    func notificationsWereAllowed() async {
+        allows += 1
+    }
+}
+
 final class NotificationTests: XCTestCase {
     private var suiteNames: [String] = []
 
@@ -403,8 +411,33 @@ final class NotificationTests: XCTestCase {
         XCTAssertFalse(clamped.motivationalEnabled)
     }
 
-    private func makeController(center: MemoryNotificationCenter, clock: ManualClock) throws -> NotificationController {
-        NotificationController(center: center, defaults: try makeDefaults(), clock: clock)
+    private func makeController(
+        center: MemoryNotificationCenter,
+        clock: ManualClock,
+        push: RecordingPushStart = RecordingPushStart()
+    ) throws -> NotificationController {
+        NotificationController(center: center, defaults: try makeDefaults(), clock: clock, push: push)
+    }
+
+    func testRemoteRegistrationStartsOnlyAfterPermission() async throws {
+        let calendar = utcCalendar()
+        let clock = ManualClock(date: date(2026, 4, 1, 12, 0, calendar: calendar), calendar: calendar)
+        let center = MemoryNotificationCenter(status: .notDetermined)
+        let push = RecordingPushStart()
+        let controller = try makeController(center: center, clock: clock, push: push)
+        await controller.handleBecameActive()
+        await controller.declineExplainer()
+        XCTAssertEqual(push.allows, 0)
+
+        await controller.allowFromExplainer()
+        XCTAssertEqual(push.allows, 1)
+
+        let denied = MemoryNotificationCenter(status: .notDetermined)
+        denied.grant = false
+        let deniedPush = RecordingPushStart()
+        let deniedController = try makeController(center: denied, clock: clock, push: deniedPush)
+        await deniedController.allowFromExplainer()
+        XCTAssertEqual(deniedPush.allows, 0)
     }
 
     private func makeDefaults() throws -> UserDefaults {

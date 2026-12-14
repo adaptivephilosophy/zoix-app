@@ -14,16 +14,19 @@ final class NotificationController {
     private let defaults: UserDefaults
     private let clock: ZoixClock
     private let streakTracker: StreakTracker
+    private let push: RemotePushStarting
 
     init(
         center: NotificationCenterClient = SystemNotificationCenter(),
         defaults: UserDefaults = .standard,
-        clock: ZoixClock = SystemZoixClock()
+        clock: ZoixClock = SystemZoixClock(),
+        push: RemotePushStarting = PushRuntime.controller
     ) {
         self.center = center
         self.scheduler = LocalNotificationScheduler(center: center)
         self.defaults = defaults
         self.clock = clock
+        self.push = push
         self.settings = NotificationStorage.loadSettings(from: defaults)
         self.streak = NotificationStorage.loadStreak(from: defaults)
         self.authorization = .notDetermined
@@ -54,6 +57,9 @@ final class NotificationController {
         guard !ScreenshotSample.isEnabled else { return }
         streak = streakTracker.recordOpen()
         authorization = await center.authorizationStatus()
+        if authorization.allowsScheduling {
+            await push.notificationsWereAllowed()
+        }
         await reschedule()
     }
 
@@ -123,6 +129,9 @@ final class NotificationController {
         if turnOnIfGranted {
             settings.masterEnabled = granted
             persistSettings()
+        }
+        if authorization.allowsScheduling {
+            await push.notificationsWereAllowed()
         }
         await reschedule()
     }

@@ -5,6 +5,7 @@ struct HomeView: View {
     var words: WordOfTheDayStore
     @Binding var tab: AppTab
     var notifications: NotificationController
+    var push: RemotePushController
     @Environment(\.colorScheme) private var colorScheme
     @State private var showSettings = false
 
@@ -43,13 +44,13 @@ struct HomeView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Settings")
-                    .accessibilityHint("Opens notification settings")
+                    .accessibilityHint("Opens settings")
                     .accessibilityIdentifier("open-settings")
                 }
             }
             .donateButton()
             .sheet(isPresented: $showSettings) {
-                NotificationSettingsView(controller: notifications)
+                NotificationSettingsView(controller: notifications, push: push)
             }
             .zoixScreen()
         }

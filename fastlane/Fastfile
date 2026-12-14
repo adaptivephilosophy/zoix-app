@@ -375,28 +375,13 @@ def try_publish_privacy(app)
   usages = Spaceship::ConnectAPI.get_app_data_usages(app_id: app.id)
   usage_rows = usages.respond_to?(:to_models) ? usages.to_models : []
   unless usage_rows.empty?
-    summary("App Privacy: data types are already declared. This lane does not change them. Confirm Data Not Collected in the web UI if that is still the right answer.")
+    summary("App Privacy: data types are already declared. This lane does not change them. Confirm Email Address and Device ID (push token), linked to the user, app functionality, not used for tracking.")
+    STORE[:privacy_ok] = true
     return
   end
-  state = Spaceship::ConnectAPI.get_app_data_usages_publish_state(app_id: app.id)
-  model = state.respond_to?(:to_models) ? state.to_models.first : nil
-  if model && model.respond_to?(:published) && model.published == true
-    STORE[:privacy_ok] = true
-    summary("App Privacy: published with no collected data types.")
-    return
-  end
-  if model
-    Spaceship::ConnectAPI.patch_app_data_usages_publish_state(
-      app_data_usages_publish_state_id: model.id,
-      published: true
-    )
-    STORE[:privacy_ok] = true
-    summary("App Privacy: published Data Not Collected.")
-  else
-    summary("App Privacy: the publish state could not be read.")
-  end
+  summary("App Privacy: no data types are declared. Do not publish Data Not Collected. Declare Email Address and Device ID, then publish the label in App Store Connect.")
 rescue StandardError => error
-  summary("App Privacy was not published (#{format_asc_error(error)}). Answer Data Not Collected in the web UI.")
+  summary("App Privacy was not read (#{format_asc_error(error)}). Declare Email Address and Device ID. Do not answer Data Not Collected.")
 end
 
 def submission_blockers(build_number, screenshots)
@@ -405,7 +390,7 @@ def submission_blockers(build_number, screenshots)
   missing << "Screenshots are missing or are not the required sizes." if screenshots.length < 9
   missing << "Price is not confirmed Free." unless STORE[:price_ok]
   missing << "Availability across territories is not confirmed." unless STORE[:availability_ok]
-  missing << "App Privacy is not published. Answer Data Not Collected in App Store Connect." unless STORE[:privacy_ok]
+  missing << "App Privacy is not published. Declare Email Address and Device ID, then publish the label. Do not answer Data Not Collected." unless STORE[:privacy_ok]
   missing << "Review contact phone is not set. Add a phone number in App Review Information. None is stored in the repo." unless STORE[:review_phone_present]
   missing << "The Free Apps agreement is not accepted." if STORE[:agreements_blocked]
   missing

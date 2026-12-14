@@ -12,23 +12,38 @@ protocol NotificationCenterClient: AnyObject {
 
 /// Shows a Zoix reminder when the app is open. The center's delegate is weak, so this object is kept for the process lifetime.
 final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
+    /// Remote taps, including a message that arrives while Zoix is open.
+    static var remoteTapHandler: (([AnyHashable: Any]) -> Void)?
+
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        guard ZoixNotificationID.isOwned(notification.request.identifier) else {
-            completionHandler([])
+        if ZoixNotificationID.isOwned(notification.request.identifier) || notification.request.trigger is UNPushNotificationTrigger {
+            completionHandler([.banner, .sound, .list])
             return
         }
-        completionHandler([.banner, .sound, .list])
+        completionHandler([])
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let info = response.notification.request.content.userInfo
+        if response.notification.request.trigger is UNPushNotificationTrigger || PushRouter.route(userInfo: info) != nil {
+            Self.remoteTapHandler?(info)
+        }
+        completionHandler()
     }
 }
 
 enum LocalNotificationBootstrap {
     private static let presenter = NotificationPresenter()
 
-    /// Local notifications only. This does not register for remote push.
+    /// Shows local reminders and remote messages. Remote registration happens after permission.
     static func configure() {
         UNUserNotificationCenter.current().delegate = presenter
     }

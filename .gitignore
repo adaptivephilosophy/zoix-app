@@ -17,3 +17,7 @@ fastlane/Preview.html
 fastlane/api_key.json
 vendor/bundle
 .bundle
+
+# Real Firebase iOS config. Download it for project apsoftwaredev-291304
+# and place it at Zoix/GoogleService-Info.plist. Do not commit it.
+Zoix/GoogleService-Info.plist

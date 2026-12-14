@@ -12,7 +12,7 @@
 - **Nouvelles.** Liste native du fil `https://ap-notion-articles.vercel.app/api/articles` (le même fil que la page d'accueil, environ 532 pages : titre, étiquettes, dates, lien). Recherche par titre ou étiquette, filtre par étiquette, tri par dernière mise à jour. Une page s'ouvre dans un navigateur intégré. La dernière liste réussie reste sur l'appareil si le réseau manque.
 - **Mot du jour.** Mot français et sens anglais. Le fil public de Transparent Language est essayé en premier. Sinon, une liste enregistrée dans l'application est utilisée. Le mot de cette liste change à minuit, heure du Pacifique.
 - **Faire un don.** Ouvre `https://www.paypal.com/ncp/payment/7LP669JW6TBYW` dans Safari. L'application ne touche pas aux cartes ni aux paiements.
-- **Rappels.** Notifications locales, seulement sur l'appareil. Un rappel quotidien, à 18 h sauf changement, indique le mot français du jour et les nouveaux textes dans Nouvelles. L'application n'a pas d'éditeur d'écriture. Une alerte de série compte les jours d'ouverture consécutifs et ne part pas un jour déjà ouvert. Des encouragements courts, au plus un par jour, sont désactivés par défaut. L'engrenage de l'accueil ouvre les réglages.
+- **Rappels.** Notifications locales, seulement sur l'appareil. Un rappel quotidien, à 18 h sauf changement, indique le mot français du jour et les nouveaux textes dans Nouvelles. L'application n'a pas d'éditeur d'écriture. Une alerte de série compte les jours d'ouverture consécutifs et ne part pas un jour déjà ouvert. Des encouragements courts, au plus un par jour, sont désactivés par défaut. Si les notifications sont autorisées, la fondation peut aussi envoyer un message de temps en temps. L'engrenage de l'accueil ouvre les réglages.
 
 **English:**
 
@@ -20,7 +20,7 @@
 - **Updates.** Native list from `https://ap-notion-articles.vercel.app/api/articles` (the same feed as the homepage, about 532 pages: title, tags, dates, link). Search by title or tag, filter by tag, sort by last updated. A page opens in an in-app browser. The last successful list stays on the device when the network fails.
 - **Word of the day.** A French word and an English meaning. The public Transparent Language feed is tried first. Otherwise a list saved in the app is used. That saved word changes at midnight Pacific Time.
 - **Donate.** Opens `https://www.paypal.com/ncp/payment/7LP669JW6TBYW` in Safari. The app does not handle cards or payments.
-- **Reminders.** Local notifications, on the device only. A daily reminder, at 6:00 PM unless the time is changed, points to today's French word and the new writing in Updates. The app has no writing editor. A streak alert counts consecutive days the app is opened and is not sent on a day it was already opened. Short encouragement, at most one a day, is off unless it is turned on. The gear on Home opens Settings.
+- **Reminders.** Local notifications, on the device only. A daily reminder, at 6:00 PM unless the time is changed, points to today's French word and the new writing in Updates. The app has no writing editor. A streak alert counts consecutive days the app is opened and is not sent on a day it was already opened. Short encouragement, at most one a day, is off unless it is turned on. If notifications are allowed, the foundation can also send an occasional message. The gear on Home opens Settings.
 
 ## Identité / Identity
 
@@ -117,10 +117,10 @@ The public pages are [`docs/privacy.html`](docs/privacy.html) and [`docs/support
 1. Le compte Apple Developer de l'équipe qui publie Zoix est actif. Le Account Holder a accepté le contrat Apple Developer en cours.
 2. Dans le dépôt GitHub : Settings → Secrets and variables → Actions. Créer `APPLE_TEAM_ID` avec les 10 caractères indiqués sur [developer.apple.com/account](https://developer.apple.com/account) (Membership details). Une variable ou un secret convient. Le secret déjà ajouté suffit.
 3. Vérifier que `ASC_KEY_ID`, `ASC_ISSUER_ID` et `ASC_KEY_P8` sont présents et non expirés. La clé a le rôle **Admin** (accès aux certificats et aux profils). Un rôle App Manager peut envoyer un build, mais ne peut en général pas créer le certificat de distribution. La signature dans le nuage a besoin de ce droit. `ASC_KEY_P8` est le texte PEM du fichier `.p8`, pas une version encodée sans les lignes BEGIN / END.
-4. Enregistrer l'App ID explicite `ai.zoix.app`, sans capacité supplémentaire (pas de notifications push, pas d'achats intégrés, pas de domaines associés). Les rappels locaux n'utilisent pas la capacité Push Notifications. La laisser désactivée. La première archive peut créer l'identifiant si la clé y est autorisée. Sinon, le créer dans Certificates, Identifiers & Profiles.
+4. Enregistrer l'App ID explicite `ai.zoix.app`. Activer la capacité **Push Notifications**. Les messages à distance en ont besoin. Les rappels locaux, eux, n'en ont pas besoin. Pas d'achats intégrés, pas de domaines associés. Après avoir activé Push, régénérer les profils de signature utilisés par CI et par TestFlight. Cette pull request ne modifie ni les workflows ni les secrets. La première archive peut créer l'identifiant si la clé y est autorisée. Sinon, le créer dans Certificates, Identifiers & Profiles.
 5. Dans App Store Connect, la fiche `ai.zoix.app` doit exister (SKU **zoix-ios**, langue principale anglais). Le workflow App Store enregistre le nom public **Zoix.ai**, ou **Zoix.ai - Adaptive Philosophy** si le premier est pris. La création de la fiche, si elle manque, reste manuelle.
 6. Accepter le contrat Free Apps (Agreements, Tax, and Banking). Le contrat Paid Apps n'est pas nécessaire : l'app est gratuite et n'a pas d'achat intégré. Ne pas décrire la fondation comme une organisation 501(c)(3) ni comme exonérée d'impôt dans la fiche, les captures ou les notes de revue. La reconnaissance IRS est en attente.
-7. Confidentialité de l'app : répondre **Data Not Collected**. URL de politique : `https://adaptivephilosophy.github.io/zoix-app/privacy.html` ([`docs/privacy.html`](docs/privacy.html)), une fois GitHub Pages activé sur `main` / `docs`. Chiffrement : l'app n'utilise que HTTPS standard et déclare `ITSAppUsesNonExemptEncryption` à faux. Si App Store Connect pose encore la question, répondre que l'app n'utilise pas de chiffrement non exempté. La classification d'âge n'est pas 4+ : voir [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
+7. Confidentialité de l'app : ne pas répondre **Data Not Collected**. Déclarer l'adresse électronique (connexion Google facultative, liée à l'utilisateur, fonctionnalité de l'app, pas de suivi) et l'identifiant de l'appareil (jeton de notification, même usage). URL de politique : `https://adaptivephilosophy.github.io/zoix-app/privacy.html` ([`docs/privacy.html`](docs/privacy.html)), une fois GitHub Pages activé sur `main` / `docs`. Chiffrement : l'app n'utilise que HTTPS standard et déclare `ITSAppUsesNonExemptEncryption` à faux. Si App Store Connect pose encore la question, répondre que l'app n'utilise pas de chiffrement non exempté. La classification d'âge n'est pas 4+ : voir [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
 8. L'essayeur interne doit être un utilisateur App Store Connect. Installer TestFlight sur l'appareil et accepter l'invitation après le traitement du build. Les essayeurs internes n'ont pas besoin de la revue Beta. Les essayeurs externes, si.
 9. Quand les points 1 à 7 sont faits, lancer Actions → TestFlight sur la branche `main`. On peut d'abord décocher upload pour vérifier la signature, puis relancer avec l'envoi. Ne pas relancer la même exécution en espérant un nouveau numéro : lancer une nouvelle exécution.
 10. L'icône d'accueil est l'arbre central du logo, sans texte, dans `Zoix/Assets.xcassets/AppIcon.appiconset/AppIcon.png` (1024×1024, sans transparence). `scripts/generate-app-icon.py` la reconstruit à partir de `scripts/brand/adaptive-philosophy-logo.png`.
@@ -132,10 +132,10 @@ Contact public, si la fiche en a besoin : DanBoice@adaptivephilosophy.foundation
 1. The Apple Developer account for the team that will ship Zoix is active. The Account Holder has accepted the current Apple Developer Program License Agreement.
 2. In the GitHub repository: Settings → Secrets and variables → Actions. Create `APPLE_TEAM_ID` with the 10 characters shown at [developer.apple.com/account](https://developer.apple.com/account) (Membership details). A variable or a secret works. The secret that is already there is enough.
 3. Confirm `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_P8` are present and not expired. The key needs the **Admin** role (access to certificates and profiles). An App Manager key can upload a build, but usually cannot create the distribution certificate. Cloud signing needs that access. `ASC_KEY_P8` is the PEM text of the `.p8` file, not a copy that dropped the BEGIN / END lines.
-4. Register the explicit App ID `ai.zoix.app`, with no extra capabilities (no push, no in-app purchase, no associated domains). Local reminders do not use the Push Notifications capability. Leave push turned off. The first archive may create the ID if the key is allowed to. Otherwise create it in Certificates, Identifiers & Profiles.
+4. Register the explicit App ID `ai.zoix.app` and turn on the **Push Notifications** capability. Remote messages need it. Local reminders do not. No in-app purchase and no associated domains. After Push is enabled, regenerate the signing profiles used by CI and by TestFlight. This pull request does not change the workflows or the secrets. The first archive may create the ID if the key is allowed to. Otherwise create it in Certificates, Identifiers & Profiles.
 5. In App Store Connect, the `ai.zoix.app` record must exist (SKU **zoix-ios**, primary language English). The App Store workflow saves the public name **Zoix.ai**, or **Zoix.ai - Adaptive Philosophy** if the first name is taken. Creating the record, if it is missing, stays a manual step.
 6. Accept the Free Apps agreement (Agreements, Tax, and Banking). The Paid Apps agreement is not required: the app is free and has no in-app purchase. Do not describe the foundation as a 501(c)(3) or as tax-exempt in the listing, screenshots, or review notes. IRS recognition is pending.
-7. App Privacy: answer **Data Not Collected**. Privacy policy URL: `https://adaptivephilosophy.github.io/zoix-app/privacy.html` ([`docs/privacy.html`](docs/privacy.html)), once GitHub Pages is turned on for `main` / `docs`. Encryption: the app uses only standard HTTPS and sets `ITSAppUsesNonExemptEncryption` to false. If App Store Connect still asks, answer that the app does not use non-exempt encryption. The age rating is not 4+: see [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
+7. App Privacy: do not answer **Data Not Collected**. Declare Email Address (optional Google sign-in, linked to the user, app functionality, not used for tracking) and Device ID (the push token, same use). Privacy policy URL: `https://adaptivephilosophy.github.io/zoix-app/privacy.html` ([`docs/privacy.html`](docs/privacy.html)), once GitHub Pages is turned on for `main` / `docs`. Encryption: the app uses only standard HTTPS and sets `ITSAppUsesNonExemptEncryption` to false. If App Store Connect still asks, answer that the app does not use non-exempt encryption. The age rating is not 4+: see [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
 8. The internal tester must be an App Store Connect user. Install TestFlight on the device and accept the invite after the build finishes processing. Internal testers do not need Beta App Review. External testers do.
 9. When steps 1 through 7 are done, run Actions → TestFlight on the `main` branch. Turn upload off first if you want to confirm signing, then run again with upload on. Do not re-run the same run and expect a new build number: start a new run.
 10. The home-screen icon is the logo's central tree, with no text, in `Zoix/Assets.xcassets/AppIcon.appiconset/AppIcon.png` (1024×1024, no transparency). `scripts/generate-app-icon.py` rebuilds it from `scripts/brand/adaptive-philosophy-logo.png`.
@@ -144,9 +144,9 @@ Public contact, if the listing needs one: DanBoice@adaptivephilosophy.foundation
 
 ## Vie privée / Privacy
 
-**Français :** [`docs/privacy.md`](docs/privacy.md) et la page publique [`docs/privacy.html`](docs/privacy.html). L'application ne collecte pas de données personnelles. Les dons passent par PayPal ou Stripe, dans Safari. Les rappels et le compteur de série restent sur l'appareil.
+**Français :** [`docs/privacy.md`](docs/privacy.md) et la page publique [`docs/privacy.html`](docs/privacy.html). Les rappels et le compteur de série restent sur l'appareil. Si les notifications sont autorisées, un jeton est confié à Firebase pour les messages de la fondation. La connexion Google est facultative. Les dons passent par PayPal ou Stripe, dans Safari. Il n'y a pas d'outil de mesure d'audience.
 
-**English:** [`docs/privacy.md`](docs/privacy.md) and the public page [`docs/privacy.html`](docs/privacy.html). The app does not collect personal data. Gifts go through PayPal or Stripe, in Safari. Reminders and the streak count stay on the device.
+**English:** [`docs/privacy.md`](docs/privacy.md) and the public page [`docs/privacy.html`](docs/privacy.html). Reminders and the streak count stay on the device. If notifications are allowed, a push token is held by Firebase so the foundation can send a message. Google sign-in is optional. Gifts go through PayPal or Stripe, in Safari. There is no analytics kit.
 
 ## Mot du jour / Word of the day
 
@@ -164,9 +164,10 @@ Public contact, if the listing needs one: DanBoice@adaptivephilosophy.foundation
 - Les encouragements sont quelques phrases courtes. Ils sont désactivés par défaut. Il y en a au plus un par jour. L'application en prépare quelques-uns d'avance, sur l'appareil.
 - Au premier lancement, un écran explique ces rappels avant la demande d'autorisation iOS. « Pas maintenant » ne demande pas l'autorisation. Si iOS refuse, Réglages propose d'ouvrir les réglages du système.
 - Couper un interrupteur retire les notifications en attente de ce type. Couper l'interrupteur général les retire toutes.
-- Pas de notification push, pas de serveur, pas d'outil de mesure d'audience.
+- Les rappels locaux ne partent pas d'un serveur. Un message de la fondation, lui, passe par Firebase. Le détail est dans la section suivante.
+- Pas d'outil de mesure d'audience. `FIREBASE_ANALYTICS_COLLECTION_ENABLED` et `IS_ANALYTICS_ENABLED` sont faux. Le produit Firebase Analytics n'est pas lié.
 
-Les tests sont dans `ZoixTests/NotificationTests.swift`. Le workflow CI les lance avec les autres tests.
+Les tests sont dans `ZoixTests/NotificationTests.swift` et `ZoixTests/RemotePushTests.swift`. Le workflow CI les lance avec les autres tests.
 
 **English:** These reminders are ready for the next update. The displayed version stays 1.0.0 until that update is released.
 
@@ -176,9 +177,48 @@ Les tests sont dans `ZoixTests/NotificationTests.swift`. Le workflow CI les lanc
 - Encouragement is a short rotating set of gentle lines. It is off by default. At most one is scheduled per day. The app keeps the next few days on the device so the line can change.
 - On first launch, a screen explains the reminders before iOS asks for permission. Not now does not ask. If iOS has denied permission, Settings links to the system Settings app.
 - Turning a toggle off removes that type's pending notifications. Turning the master toggle off removes all of them.
-- No push, no server, and no analytics.
+- Local reminders are not sent from a server. A message from the foundation is. The next section describes that.
+- No analytics kit. `FIREBASE_ANALYTICS_COLLECTION_ENABLED` and `IS_ANALYTICS_ENABLED` are false. The Firebase Analytics product is not linked.
 
-The tests are in `ZoixTests/NotificationTests.swift`. The CI workflow runs them with the other tests.
+The tests are in `ZoixTests/NotificationTests.swift` and `ZoixTests/RemotePushTests.swift`. The CI workflow runs them with the other tests.
+
+## Messages à distance / Remote messages
+
+**Français :** L'application se compile et se lance sans fichier Firebase. `FirebaseApp.configure()` n'est appelé que si `GoogleService-Info.plist` est dans le bundle.
+
+Daniel place le vrai fichier ainsi :
+
+1. Projet Firebase : `apsoftwaredev-291304`.
+2. Ajouter une application iOS dont l'identifiant est `ai.zoix.app`, s'il n'y est pas déjà.
+3. Télécharger `GoogleService-Info.plist` depuis la console Firebase. Ne pas l'ajouter à git. Il est dans `.gitignore`.
+4. Le poser ici : `Zoix/GoogleService-Info.plist` (le même dossier que `ZoixApp.swift`). Xcode l'ajoute au bundle parce que le dossier est synchronisé.
+5. Copier la valeur `REVERSED_CLIENT_ID` de ce fichier dans `Config/Info.plist`, à la place de `replace-with-reversed-client-id`. C'est le schéma d'URL de la connexion Google. Un modèle sans clés est dans [`docs/firebase/GoogleService-Info.example.plist`](docs/firebase/GoogleService-Info.example.plist). Ne pas renommer ce modèle pour l'utiliser à la place du fichier réel.
+6. Dans Firebase Authentication, activer le fournisseur Google et l'identifiant client iOS.
+7. Dans le compte Apple Developer, activer Push Notifications sur l'App ID `ai.zoix.app`, puis régénérer les profils de signature de CI et de TestFlight. Le fichier Debug `Config/Zoix.entitlements` dit `development`. Le fichier Release `Config/ZoixRelease.entitlements` dit `production`. Les workflows et les secrets ne changent pas dans cette pull request.
+
+Après l'autorisation des notifications, l'application appelle `registerForRemoteNotifications`, transmet le jeton APNs à Firebase Messaging, et garde le jeton FCM. Chaque appareil, connecté ou non, s'abonne au sujet `zoix-all`. La connexion Google est dans Réglages. Une fois connecté, l'application appelle la fonction `registerDeviceToken` (région `us-central1`) avec `{token, platform: "ios", appVersion}`. La déconnexion appelle `unregisterDeviceToken` avec `{token}`, pendant que la session Firebase est encore ouverte. Le contrat côté serveur est dans le dépôt `apsoftwaredev/adaptive-philosophy` : les jetons sont à `deviceTokens/{email}/devices/{token}`.
+
+Un message dont les données contiennent `link` (URL https) s'ouvre dans le navigateur intégré. Un lien de don ou de paiement s'ouvre dans Safari, en dehors de l'application. `tab` (`home`, `updates` ou `word`) change d'onglet.
+
+Si la connexion Google est livrée, la règle 4.8 de l'App Store demande en général aussi Sign in with Apple. Ce n'est pas dans ce changement. C'est une suite.
+
+**English:** The app builds and runs with no Firebase file. `FirebaseApp.configure()` runs only when `GoogleService-Info.plist` is in the bundle.
+
+Daniel puts the real file here:
+
+1. Firebase project: `apsoftwaredev-291304`.
+2. Add an iOS app whose bundle ID is `ai.zoix.app`, if it is not there yet.
+3. Download `GoogleService-Info.plist` from the Firebase console. Do not commit it. It is listed in `.gitignore`.
+4. Put it at `Zoix/GoogleService-Info.plist` (the same folder as `ZoixApp.swift`). Xcode copies it into the bundle because that folder is synchronized.
+5. Copy that file's `REVERSED_CLIENT_ID` into `Config/Info.plist`, in place of `replace-with-reversed-client-id`. That is the URL scheme Sign in with Google uses. A template with no keys is at [`docs/firebase/GoogleService-Info.example.plist`](docs/firebase/GoogleService-Info.example.plist). Do not rename the template and use it as the real file.
+6. In Firebase Authentication, turn on the Google provider and the iOS client ID.
+7. In the Apple Developer account, turn on Push Notifications for the App ID `ai.zoix.app`, then regenerate the signing profiles used by CI and TestFlight. Debug uses `development` in `Config/Zoix.entitlements`. Release uses `production` in `Config/ZoixRelease.entitlements`. This pull request does not change the workflows or the secrets.
+
+After notification permission, the app calls `registerForRemoteNotifications`, passes the APNs token to Firebase Messaging, and keeps the FCM token. Every device, signed in or not, subscribes to the topic `zoix-all`. Sign in with Google is in Settings. Once signed in, the app calls the Cloud Function `registerDeviceToken` (region `us-central1`) with `{token, platform: "ios", appVersion}`. Sign-out calls `unregisterDeviceToken` with `{token}` while the Firebase session is still signed in. The server contract lives in `apsoftwaredev/adaptive-philosophy`: tokens are stored at `deviceTokens/{email}/devices/{token}`.
+
+A message whose data contains `link` (an https URL) opens in the in-app browser. A gift or payment link opens in Safari, outside the app. `tab` (`home`, `updates`, or `word`) switches tabs.
+
+If Sign in with Google ships, App Store guideline 4.8 likely also requires Sign in with Apple. That is not in this change. It is a follow-up.
 
 ## Divulgation IA / AI Disclosure
 

@@ -3,8 +3,10 @@ import UIKit
 
 struct NotificationSettingsView: View {
     var controller: NotificationController
+    var push: RemotePushController
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @State private var accountBusy = false
 
     var body: some View {
         NavigationStack {
@@ -14,6 +16,7 @@ struct NotificationSettingsView: View {
                 dailySection
                 streakSection
                 encouragementSection
+                foundationSection
             }
             .scrollContentBackground(.hidden)
             .background(ZoixPalette.background)
@@ -113,6 +116,63 @@ struct NotificationSettingsView: View {
                 .accessibilityIdentifier("settings-motivational")
         } footer: {
             footer(NotificationCopy.motivationalFooter)
+        }
+    }
+
+    private var foundationSection: some View {
+        Section {
+            if push.isConfigured && push.isSignedIn {
+                LabeledContent("Signed in") {
+                    Text(push.memberEmail ?? "Google account")
+                        .foregroundStyle(ZoixPalette.primaryText)
+                        .multilineTextAlignment(.trailing)
+                }
+                .foregroundStyle(ZoixPalette.primaryText)
+                .listRowBackground(ZoixPalette.background)
+                .accessibilityIdentifier("settings-member-email")
+                Button("Sign out") {
+                    guard !accountBusy else { return }
+                    accountBusy = true
+                    Task {
+                        await push.signOut()
+                        accountBusy = false
+                    }
+                }
+                .foregroundStyle(ZoixPalette.primaryText)
+                .disabled(accountBusy)
+                .listRowBackground(ZoixPalette.background)
+                .accessibilityIdentifier("settings-sign-out")
+            } else if push.isConfigured {
+                Button("Sign in with Google") {
+                    guard !accountBusy else { return }
+                    accountBusy = true
+                    Task {
+                        await push.signIn()
+                        accountBusy = false
+                    }
+                }
+                .foregroundStyle(ZoixPalette.primaryText)
+                .disabled(accountBusy)
+                .listRowBackground(ZoixPalette.background)
+                .accessibilityIdentifier("settings-sign-in-google")
+            } else {
+                Text("Sign in with Google is off in this build.")
+                    .foregroundStyle(ZoixPalette.primaryText)
+                    .listRowBackground(ZoixPalette.background)
+                    .accessibilityIdentifier("settings-sign-in-unavailable")
+            }
+            if let status = push.statusMessage {
+                Text(status)
+                    .font(.footnote)
+                    .foregroundStyle(ZoixPalette.primaryText)
+                    .listRowBackground(ZoixPalette.background)
+                    .accessibilityIdentifier("settings-account-status")
+            }
+        } header: {
+            Text("Foundation messages")
+                .foregroundStyle(ZoixPalette.primaryText)
+        } footer: {
+            footer(push.isConfigured ? NotificationCopy.foundationFooter : NotificationCopy.foundationUnavailableFooter)
         }
     }
 

@@ -147,19 +147,23 @@ enum NotificationCopy {
         return motivationalLines[index]
     }
 
-    static let masterFooter = "Reminders are scheduled on this device. Zoix does not use push notifications, and it does not send them to the foundation."
+    static let masterFooter = "Local reminders are scheduled on this device. If notifications are allowed, Zoix can also show an occasional message from the foundation. The streak count and the reminder time stay on this device."
     static let timeFooter = "6:00 PM is the starting time. The daily reminder, the streak alert, and encouragement all use this time."
     static let dailyFooter = "Zoix has no writing editor. This reminder repeats every day and points you to today's French word and the new writing in Updates."
     static let streakFooter = "Counted on this device from the days you open Zoix. After you open the app, the alert moves to the next day, so it does not fire on a day you already visited. Missing a day starts the count over the next time you open the app."
     static let motivationalFooter = "A short, gentle line, at most once a day. Off unless you turn this on. These notes are not medical or clinical messages."
     static let deniedExplanation = "Notifications are off for Zoix in iOS Settings. Zoix cannot show reminders until they are allowed there. The reminders themselves still stay on this device."
 
-    static let explainerIntro = "Zoix can remind you on this device. These are local notifications. There is no push server, and Zoix does not send them to the foundation. They are optional."
+    static let explainerIntro = "Zoix can remind you on this device. These reminders are optional. The Adaptive Philosophy Foundation may also send an occasional message. You can turn notifications off later."
     static let explainerDailyTitle = "Daily writing reminder"
     static let explainerDailyBody = "At a time you choose. 6:00 PM is the start. It tells you to read today's French word in Mot du jour and to see what's new in Updates. Zoix does not include a writing editor."
     static let explainerStreakTitle = "Streak"
     static let explainerStreakBody = "Zoix counts consecutive days you open the app. If you have not opened it by the reminder time, a notification can say not to break the streak. Opening the app moves that alert to a later day."
     static let explainerEncouragementTitle = "Encouragement"
     static let explainerEncouragementBody = "A short, gentle line, at most once a day. This stays off unless you turn it on in Settings. These lines are not medical or clinical advice."
+    static let explainerFoundationTitle = "Messages from the foundation"
+    static let explainerFoundationBody = "An occasional note, such as a new page. If you allow notifications, this device can receive it. A message can open a page in the app, or switch to Home, Updates, or Mot du jour. Local reminders still stay on this device."
     static let explainerClosing = "You can change any of this later from the gear on Home. Allow asks iOS for permission next. Not now leaves notifications off."
+    static let foundationFooter = "Optional. Sign in with Google if you want a message addressed to the email on that account. Without an account, a message sent to everyone can still arrive here. Zoix does not include an analytics kit."
+    static let foundationUnavailableFooter = "This build does not include the Firebase configuration file, so Sign in with Google is off. Local reminders still work on this device."
 }

@@ -11,12 +11,14 @@ struct RootView: View {
     @State private var articles = ArticleStore()
     @State private var words = WordOfTheDayStore()
     @State private var notifications = NotificationController()
+    @State private var push = PushRuntime.controller
     @StateObject private var browser = HomeBrowser()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         TabView(selection: $tab) {
-            HomeView(browser: browser, words: words, tab: $tab, notifications: notifications)
+            HomeView(browser: browser, words: words, tab: $tab, notifications: notifications, push: push)
                 .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.home)
             UpdatesView(store: articles)
@@ -58,6 +60,19 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: explainerPresented) {
             NotificationExplainerView(controller: notifications)
+        }
+        .onChange(of: push.tabNonce) { _, _ in
+            if let requested = push.requestedTab {
+                tab = requested
+            }
+        }
+        .onChange(of: push.externalOpen?.id) { _, _ in
+            if let url = push.externalOpen?.url {
+                openURL(url)
+            }
+        }
+        .sheet(item: Bindable(push).safariOpen) { open in
+            SafariView(url: open.url)
         }
     }
 
