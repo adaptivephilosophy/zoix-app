@@ -13,7 +13,8 @@ if existing
   puts "Version 1.0.1 already exists: #{existing.app_store_state}"
 else
   begin
-    v = Spaceship::ConnectAPI::AppStoreVersion.create(app_id: app.id, attributes: { platform: "IOS", versionString: "1.0.1", releaseType: "MANUAL" })
+    resp = Spaceship::ConnectAPI.post_app_store_version(app_id: app.id, attributes: { platform: "IOS", versionString: "1.0.1", releaseType: "MANUAL" })
+    v = resp.to_models.first
     puts "Created version 1.0.1: #{v.app_store_state}"
   rescue => e
     abort("Create 1.0.1 failed: #{e.class}: #{e.message}")
