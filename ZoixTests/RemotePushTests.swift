@@ -145,16 +145,16 @@ final class RemotePushTests: XCTestCase {
 
     private func makeController(
         configured: Bool = true,
-        messaging: RecordingMessaging = RecordingMessaging(),
-        session: RecordingSession = RecordingSession(),
-        api: RecordingTokenAPI = RecordingTokenAPI()
+        messaging: RecordingMessaging? = nil,
+        session: RecordingSession? = nil,
+        api: RecordingTokenAPI? = nil
     ) -> RemotePushController {
         RemotePushController(
             configuration: RecordingConfiguration(configured: configured),
             registrar: RecordingRegistrar(),
-            messaging: messaging,
-            session: session,
-            api: api,
+            messaging: messaging ?? RecordingMessaging(),
+            session: session ?? RecordingSession(),
+            api: api ?? RecordingTokenAPI(),
             appVersion: "1.0.0"
         )
     }
