@@ -4,7 +4,9 @@ struct HomeView: View {
     @ObservedObject var browser: HomeBrowser
     var words: WordOfTheDayStore
     @Binding var tab: AppTab
+    var notifications: NotificationController
     @Environment(\.colorScheme) private var colorScheme
+    @State private var showSettings = false
 
     var body: some View {
         NavigationStack {
@@ -29,7 +31,26 @@ struct HomeView: View {
             }
             .navigationTitle("Zoix")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(ZoixPalette.primaryText)
+                            .frame(width: 44, height: 36)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Settings")
+                    .accessibilityHint("Opens notification settings")
+                    .accessibilityIdentifier("open-settings")
+                }
+            }
             .donateButton()
+            .sheet(isPresented: $showSettings) {
+                NotificationSettingsView(controller: notifications)
+            }
             .zoixScreen()
         }
     }

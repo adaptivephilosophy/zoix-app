@@ -10,11 +10,13 @@ struct RootView: View {
     @State private var tab: AppTab = .home
     @State private var articles = ArticleStore()
     @State private var words = WordOfTheDayStore()
+    @State private var notifications = NotificationController()
     @StateObject private var browser = HomeBrowser()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $tab) {
-            HomeView(browser: browser, words: words, tab: $tab)
+            HomeView(browser: browser, words: words, tab: $tab, notifications: notifications)
                 .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.home)
             UpdatesView(store: articles)
@@ -46,6 +48,29 @@ struct RootView: View {
                 await articles.loadCachedThenRefresh()
             }
         }
+        .task {
+            await notifications.handleBecameActive()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await notifications.handleBecameActive() }
+            }
+        }
+        .fullScreenCover(isPresented: explainerPresented) {
+            NotificationExplainerView(controller: notifications)
+        }
+    }
+
+    /// The explainer stays up until the user chooses. Dismissing it counts as Not now and does not ask iOS for permission.
+    private var explainerPresented: Binding<Bool> {
+        Binding(
+            get: { notifications.shouldShowExplainer },
+            set: { isPresented in
+                if !isPresented {
+                    notifications.declineExplainer()
+                }
+            }
+        )
     }
 
     /// Screenshot runs pass this argument so the navy field is showing.

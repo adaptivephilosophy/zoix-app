@@ -12,6 +12,7 @@
 - **Nouvelles.** Liste native du fil `https://ap-notion-articles.vercel.app/api/articles` (le même fil que la page d'accueil, environ 532 pages : titre, étiquettes, dates, lien). Recherche par titre ou étiquette, filtre par étiquette, tri par dernière mise à jour. Une page s'ouvre dans un navigateur intégré. La dernière liste réussie reste sur l'appareil si le réseau manque.
 - **Mot du jour.** Mot français et sens anglais. Le fil public de Transparent Language est essayé en premier. Sinon, une liste enregistrée dans l'application est utilisée. Le mot de cette liste change à minuit, heure du Pacifique.
 - **Faire un don.** Ouvre `https://www.paypal.com/ncp/payment/7LP669JW6TBYW` dans Safari. L'application ne touche pas aux cartes ni aux paiements.
+- **Rappels.** Notifications locales, seulement sur l'appareil. Un rappel quotidien, à 18 h sauf changement, indique le mot français du jour et les nouveaux textes dans Nouvelles. L'application n'a pas d'éditeur d'écriture. Une alerte de série compte les jours d'ouverture consécutifs et ne part pas un jour déjà ouvert. Des encouragements courts, au plus un par jour, sont désactivés par défaut. L'engrenage de l'accueil ouvre les réglages.
 
 **English:**
 
@@ -19,6 +20,7 @@
 - **Updates.** Native list from `https://ap-notion-articles.vercel.app/api/articles` (the same feed as the homepage, about 532 pages: title, tags, dates, link). Search by title or tag, filter by tag, sort by last updated. A page opens in an in-app browser. The last successful list stays on the device when the network fails.
 - **Word of the day.** A French word and an English meaning. The public Transparent Language feed is tried first. Otherwise a list saved in the app is used. That saved word changes at midnight Pacific Time.
 - **Donate.** Opens `https://www.paypal.com/ncp/payment/7LP669JW6TBYW` in Safari. The app does not handle cards or payments.
+- **Reminders.** Local notifications, on the device only. A daily reminder, at 6:00 PM unless the time is changed, points to today's French word and the new writing in Updates. The app has no writing editor. A streak alert counts consecutive days the app is opened and is not sent on a day it was already opened. Short encouragement, at most one a day, is off unless it is turned on. The gear on Home opens Settings.
 
 ## Identité / Identity
 
@@ -115,7 +117,7 @@ The public pages are [`docs/privacy.html`](docs/privacy.html) and [`docs/support
 1. Le compte Apple Developer de l'équipe qui publie Zoix est actif. Le Account Holder a accepté le contrat Apple Developer en cours.
 2. Dans le dépôt GitHub : Settings → Secrets and variables → Actions. Créer `APPLE_TEAM_ID` avec les 10 caractères indiqués sur [developer.apple.com/account](https://developer.apple.com/account) (Membership details). Une variable ou un secret convient. Le secret déjà ajouté suffit.
 3. Vérifier que `ASC_KEY_ID`, `ASC_ISSUER_ID` et `ASC_KEY_P8` sont présents et non expirés. La clé a le rôle **Admin** (accès aux certificats et aux profils). Un rôle App Manager peut envoyer un build, mais ne peut en général pas créer le certificat de distribution. La signature dans le nuage a besoin de ce droit. `ASC_KEY_P8` est le texte PEM du fichier `.p8`, pas une version encodée sans les lignes BEGIN / END.
-4. Enregistrer l'App ID explicite `ai.zoix.app`, sans capacité supplémentaire (pas de notifications, pas d'achats intégrés, pas de domaines associés). La première archive peut le créer si la clé y est autorisée. Sinon, le créer dans Certificates, Identifiers & Profiles.
+4. Enregistrer l'App ID explicite `ai.zoix.app`, sans capacité supplémentaire (pas de notifications push, pas d'achats intégrés, pas de domaines associés). Les rappels locaux n'utilisent pas la capacité Push Notifications. La laisser désactivée. La première archive peut créer l'identifiant si la clé y est autorisée. Sinon, le créer dans Certificates, Identifiers & Profiles.
 5. Dans App Store Connect, la fiche `ai.zoix.app` doit exister (SKU **zoix-ios**, langue principale anglais). Le workflow App Store enregistre le nom public **Zoix.ai**, ou **Zoix.ai - Adaptive Philosophy** si le premier est pris. La création de la fiche, si elle manque, reste manuelle.
 6. Accepter le contrat Free Apps (Agreements, Tax, and Banking). Le contrat Paid Apps n'est pas nécessaire : l'app est gratuite et n'a pas d'achat intégré. Ne pas décrire la fondation comme une organisation 501(c)(3) ni comme exonérée d'impôt dans la fiche, les captures ou les notes de revue. La reconnaissance IRS est en attente.
 7. Confidentialité de l'app : répondre **Data Not Collected**. URL de politique : `https://adaptivephilosophy.github.io/zoix-app/privacy.html` ([`docs/privacy.html`](docs/privacy.html)), une fois GitHub Pages activé sur `main` / `docs`. Chiffrement : l'app n'utilise que HTTPS standard et déclare `ITSAppUsesNonExemptEncryption` à faux. Si App Store Connect pose encore la question, répondre que l'app n'utilise pas de chiffrement non exempté. La classification d'âge n'est pas 4+ : voir [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
@@ -130,7 +132,7 @@ Contact public, si la fiche en a besoin : DanBoice@adaptivephilosophy.foundation
 1. The Apple Developer account for the team that will ship Zoix is active. The Account Holder has accepted the current Apple Developer Program License Agreement.
 2. In the GitHub repository: Settings → Secrets and variables → Actions. Create `APPLE_TEAM_ID` with the 10 characters shown at [developer.apple.com/account](https://developer.apple.com/account) (Membership details). A variable or a secret works. The secret that is already there is enough.
 3. Confirm `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_P8` are present and not expired. The key needs the **Admin** role (access to certificates and profiles). An App Manager key can upload a build, but usually cannot create the distribution certificate. Cloud signing needs that access. `ASC_KEY_P8` is the PEM text of the `.p8` file, not a copy that dropped the BEGIN / END lines.
-4. Register the explicit App ID `ai.zoix.app`, with no extra capabilities (no push, no in-app purchase, no associated domains). The first archive may create it if the key is allowed to. Otherwise create it in Certificates, Identifiers & Profiles.
+4. Register the explicit App ID `ai.zoix.app`, with no extra capabilities (no push, no in-app purchase, no associated domains). Local reminders do not use the Push Notifications capability. Leave push turned off. The first archive may create the ID if the key is allowed to. Otherwise create it in Certificates, Identifiers & Profiles.
 5. In App Store Connect, the `ai.zoix.app` record must exist (SKU **zoix-ios**, primary language English). The App Store workflow saves the public name **Zoix.ai**, or **Zoix.ai - Adaptive Philosophy** if the first name is taken. Creating the record, if it is missing, stays a manual step.
 6. Accept the Free Apps agreement (Agreements, Tax, and Banking). The Paid Apps agreement is not required: the app is free and has no in-app purchase. Do not describe the foundation as a 501(c)(3) or as tax-exempt in the listing, screenshots, or review notes. IRS recognition is pending.
 7. App Privacy: answer **Data Not Collected**. Privacy policy URL: `https://adaptivephilosophy.github.io/zoix-app/privacy.html` ([`docs/privacy.html`](docs/privacy.html)), once GitHub Pages is turned on for `main` / `docs`. Encryption: the app uses only standard HTTPS and sets `ITSAppUsesNonExemptEncryption` to false. If App Store Connect still asks, answer that the app does not use non-exempt encryption. The age rating is not 4+: see [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
@@ -142,15 +144,41 @@ Public contact, if the listing needs one: DanBoice@adaptivephilosophy.foundation
 
 ## Vie privée / Privacy
 
-**Français :** [`docs/privacy.md`](docs/privacy.md) et la page publique [`docs/privacy.html`](docs/privacy.html). L'application ne collecte pas de données personnelles. Les dons passent par PayPal ou Stripe, dans Safari.
+**Français :** [`docs/privacy.md`](docs/privacy.md) et la page publique [`docs/privacy.html`](docs/privacy.html). L'application ne collecte pas de données personnelles. Les dons passent par PayPal ou Stripe, dans Safari. Les rappels et le compteur de série restent sur l'appareil.
 
-**English:** [`docs/privacy.md`](docs/privacy.md) and the public page [`docs/privacy.html`](docs/privacy.html). The app does not collect personal data. Gifts go through PayPal or Stripe, in Safari.
+**English:** [`docs/privacy.md`](docs/privacy.md) and the public page [`docs/privacy.html`](docs/privacy.html). The app does not collect personal data. Gifts go through PayPal or Stripe, in Safari. Reminders and the streak count stay on the device.
 
 ## Mot du jour / Word of the day
 
 **Français :** Le fil public est `https://wotd.transparent.com/rss/fr-widget.xml`. Il n'y a pas de clé. Si la fondation publie plus tard son propre fil public (mot français et sens anglais), il faudra remplacer cette adresse dans `Zoix/Words/WordOfTheDayParser.swift`. Ne pas inventer une API privée. La liste de secours est dans `Zoix/Words/BundledFrenchWords.swift`.
 
 **English:** The public feed is `https://wotd.transparent.com/rss/fr-widget.xml`. There is no key. If the foundation later publishes its own public feed (a French word and an English meaning), replace that address in `Zoix/Words/WordOfTheDayParser.swift`. Do not invent a private API. The fallback list is in `Zoix/Words/BundledFrenchWords.swift`.
+
+## Rappels locaux / Local reminders
+
+**Français :** Ces rappels sont prêts pour la prochaine mise à jour. Le numéro de version affiché reste 1.0.0 tant que cette mise à jour n'est pas publiée.
+
+- Le rappel quotidien s'appelle « daily writing reminder ». Le texte demande de lire le mot du jour et ce qui est nouveau dans Nouvelles. L'application ne contient pas d'éditeur d'écriture.
+- L'heure de départ est 18 h, heure de l'appareil. Le sélecteur dans Réglages change cette heure. L'alerte de série et les encouragements utilisent la même heure.
+- La série est le nombre de jours consécutifs où l'application a été ouverte. Elle est gardée dans l'appareil. Chaque ouverture déplace l'alerte au jour suivant, donc elle ne part pas un jour déjà ouvert. Le nombre est affiché dans Réglages.
+- Les encouragements sont quelques phrases courtes. Ils sont désactivés par défaut. Il y en a au plus un par jour. L'application en prépare quelques-uns d'avance, sur l'appareil.
+- Au premier lancement, un écran explique ces rappels avant la demande d'autorisation iOS. « Pas maintenant » ne demande pas l'autorisation. Si iOS refuse, Réglages propose d'ouvrir les réglages du système.
+- Couper un interrupteur retire les notifications en attente de ce type. Couper l'interrupteur général les retire toutes.
+- Pas de notification push, pas de serveur, pas d'outil de mesure d'audience.
+
+Les tests sont dans `ZoixTests/NotificationTests.swift`. Le workflow CI les lance avec les autres tests.
+
+**English:** These reminders are ready for the next update. The displayed version stays 1.0.0 until that update is released.
+
+- The daily reminder is titled "Daily writing reminder". The text asks the reader to open today's French word and what's new in Updates. The app does not include a writing editor.
+- The starting time is 6:00 PM, device local time. The picker in Settings changes it. The streak alert and encouragement use that same time.
+- The streak is how many days in a row the app has been opened. It is stored on the device. Each open moves the alert to the next day, so it does not fire on a day the app was already opened. Settings shows the count.
+- Encouragement is a short rotating set of gentle lines. It is off by default. At most one is scheduled per day. The app keeps the next few days on the device so the line can change.
+- On first launch, a screen explains the reminders before iOS asks for permission. Not now does not ask. If iOS has denied permission, Settings links to the system Settings app.
+- Turning a toggle off removes that type's pending notifications. Turning the master toggle off removes all of them.
+- No push, no server, and no analytics.
+
+The tests are in `ZoixTests/NotificationTests.swift`. The CI workflow runs them with the other tests.
 
 ## Divulgation IA / AI Disclosure
 
