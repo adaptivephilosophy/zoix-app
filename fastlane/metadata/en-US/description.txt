@@ -8,6 +8,6 @@ Mot du jour shows one French word and its English meaning. The app requests Tran
 
 Donate opens the foundation's giving page in Safari, outside the app. Zoix does not see card numbers, does not process payments, and does not issue tax receipts.
 
-There is no account. The app does not include advertising or an analytics kit.
+There is no required account. Sign in with Google is optional and is used only so a message can be addressed to this device. The app does not include advertising or an analytics kit.
 
 Questions: DanBoice@adaptivephilosophy.foundation

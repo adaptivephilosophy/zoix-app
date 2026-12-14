@@ -19,7 +19,7 @@ Checked 18 November 2026 against the app source, https://zoix.ai, and the public
 - Review contact Daniel Boice, DanBoice@adaptivephilosophy.foundation. The phone number is not known, so the lane does not write one and does not clear one that is already there.
 - When `submit` is on, a preflight lists anything still missing and stops before review if price, availability, a processed build, screenshots, App Privacy, or the review phone are not in place. The failure text is the App Store Connect reason.
 
-`ITSAppUsesNonExemptEncryption` is already `NO` on both the Debug and Release app configurations. The app uses only standard HTTPS. A separate Info.plist file is not used; Xcode generates the key.
+`ITSAppUsesNonExemptEncryption` is already `NO` on both the Debug and Release app configurations. The app uses only standard HTTPS. Xcode still generates that key. `Config/Info.plist` adds the remote-notification background mode, turns Firebase analytics collection off, and holds the Google sign-in URL scheme.
 
 ## 1. Turn on GitHub Pages
 
@@ -52,28 +52,34 @@ The lane sets the price to Free from the USA price point and turns on every terr
 
 ## 5. App Privacy
 
-The lane tries to publish **Data Not Collected** when no data types are declared. If the summary says that publish did not stick, answer **Data Not Collected** on the App Privacy screen and publish it. The privacy manifest in the app already says the same thing: no tracking, no collected data types, and no required-reason API. With `submit` on, an unpublished privacy label stops the workflow before review.
-
-Recommended answers, from the code as of 18 November 2026:
+Do not publish **Data Not Collected**. Remote messages and optional Google sign-in collect two kinds of data. The privacy manifest in the app declares them. With `submit` on, an unpublished privacy label stops the workflow before review. The App Store lane does not publish an empty "not collected" label.
 
 | Question | Answer |
 | --- | --- |
-| Do you or your third-party partners collect data from this app? | No. Data Not Collected. |
-| Tracking | No. There is no advertising identifier, no tracking domain, and no analytics kit. |
-| Contact info, health, financial info, location, contacts, user content, browsing history, search history, identifiers, purchases, usage data, diagnostics | Do not declare any of these. |
-| Linked to the user | Not collected. |
-| Used to track the user | Not collected. |
+| Do you or your third-party partners collect data from this app? | Yes. |
+| Tracking | No. There is no advertising identifier, no tracking domain, and no analytics kit. Firebase Analytics is not linked. |
+| Email Address | Collected. Linked to the user. App functionality. Not used to track. Optional Sign in with Google. |
+| Device ID | Collected. The push token. Linked to the user when someone is signed in. App functionality. Not used to track. Firebase Cloud Messaging (Google) holds the token so a message can be delivered. |
+| Contact info other than email, health, financial info, location, contacts, user content, browsing history, search history, purchases, usage data, diagnostics | Do not declare these. |
 
 What the app actually does:
 
-- No account, no login, and no analytics, advertising, or crash SDK.
+- Sign in with Google is optional. Without it, the app still runs. A broadcast can still arrive after notification permission, without an email.
+- No analytics, advertising, or crash SDK.
 - Home loads https://zoix.ai in a web view. The app adds no identifier. On 18 November 2026 the homepage HTML had no analytics or tag-manager script, and the response set no cookie.
 - Updates requests https://ap-notion-articles.vercel.app/api/articles with the shared URL session and no auth header. That response set no cookie.
 - Mot du jour requests https://wotd.transparent.com/rss/fr-widget.xml and sends only the User-Agent `Zoix/1.0 (iOS)`.
 - The last article list and the last word are stored in the app's cache directory on the device. They are not uploaded.
 - Donate, the privacy link, and mailto open in Safari, outside the app. Card numbers and payments never enter Zoix.
+- Reminder settings and the streak count stay on the device.
 
-Those servers still see the device's IP address as part of ordinary HTTPS. Apple does not treat that as collected data when the developer does not store it as an identifier. If zoix.ai, the article host, or Transparent Language later adds analytics, or if the foundation starts logging identifiers, these answers have to change before the next release. The web view loads the foundation's own site, so analytics added to zoix.ai would count.
+Those servers still see the device's IP address as part of ordinary HTTPS. Apple does not treat that as collected data when the developer does not store it as an identifier. If zoix.ai, the article host, or Transparent Language later adds analytics, or if the foundation starts logging identifiers beyond the push token and the optional email, these answers have to change before the next release. The web view loads the foundation's own site, so analytics added to zoix.ai would count.
+
+## 5a. Push and signing profiles
+
+`Config/Zoix.entitlements` sets `aps-environment` to `development` for Debug. `Config/ZoixRelease.entitlements` sets it to `production` for Release, which is what TestFlight and the App Store archive. Turn on Push Notifications for the App ID `ai.zoix.app`, then regenerate the profiles CI and TestFlight use. This repository does not change GitHub workflows or secrets. A TestFlight archive fails until that capability is on the App ID.
+
+The real `GoogleService-Info.plist` is not in git. Put it at `Zoix/GoogleService-Info.plist` for Firebase project `apsoftwaredev-291304` and bundle ID `ai.zoix.app`. Copy `REVERSED_CLIENT_ID` into `Config/Info.plist`. The steps are in the README.
 
 ## 6. Age rating
 
