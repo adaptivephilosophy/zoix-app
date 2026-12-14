@@ -2,7 +2,7 @@
 
 Zoix · Adaptive Philosophy Foundation · Olympia, Washington
 
-Date / Date : 18 novembre 2026 / 18 November 2026
+Date / Date : 14 décembre 2026 / 14 December 2026
 
 Page publique / Public page : <https://adaptivephilosophy.github.io/zoix-app/privacy.html>
 
@@ -17,9 +17,12 @@ L'application ne collecte pas de données personnelles. Il n'y a pas de compte, 
 Sur l'appareil seulement, l'application garde :
 
 - la dernière liste d'articles publics (titre, étiquettes, dates, lien) pour pouvoir l'afficher sans réseau ;
-- le mot français du jour déjà reçu, pour le réafficher le même jour.
+- le mot français du jour déjà reçu, pour le réafficher le même jour ;
+- les choix de rappels (activés ou non, et l'heure choisie) et le nombre de jours d'affilée où l'application a été ouverte.
 
-Ces fichiers restent dans l'appareil. L'application ne les envoie pas à la fondation.
+Ces informations restent dans l'appareil. L'application ne les envoie pas à la fondation.
+
+Les rappels sont des notifications locales, programmées par iOS sur l'appareil. Il n'y a pas de serveur de notifications push. L'application n'envoie ni les réglages de rappel ni le compteur de série à la fondation.
 
 ### Pages ouvertes par l'application
 
@@ -51,9 +54,12 @@ The app does not collect personal data. There is no account, no advertising, no 
 On the device only, the app keeps:
 
 - the last list of public articles (title, tags, dates, and link) so the list can open offline;
-- the French word of the day it already received, so it can show that word again on the same day.
+- the French word of the day it already received, so it can show that word again on the same day;
+- notification choices (on or off, and the chosen time) and how many days in a row the app has been opened.
 
-Those files stay on the device. The app does not send them to the foundation.
+That information stays on the device. The app does not send it to the foundation.
+
+Reminders are local notifications, scheduled by iOS on the device. There is no push notification server. The app does not send the reminder settings or the streak count to the foundation.
 
 ### Pages the app opens
 

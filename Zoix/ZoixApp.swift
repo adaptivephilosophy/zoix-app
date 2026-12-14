@@ -4,6 +4,7 @@ import SwiftUI
 struct ZoixApp: App {
     init() {
         ZoixColor.applyChrome()
+        LocalNotificationBootstrap.configure()
     }
 
     var body: some Scene {
