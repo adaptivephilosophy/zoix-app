@@ -31,10 +31,15 @@ def token():
 S = requests.Session()
 def call(method, path, body=None, ok=(200, 201, 204)):
     url = path if path.startswith("http") else API + path
-    for attempt in range(4):
-        r = S.request(method, url, json=body, headers={"Authorization": "Bearer " + token()}, timeout=60)
-        if r.status_code in (429, 500, 502, 503, 504) and attempt < 3:
-            time.sleep(5 * (attempt + 1)); continue
+    for attempt in range(6):
+        try:
+            r = S.request(method, url, json=body, headers={"Authorization": "Bearer " + token()}, timeout=120)
+        except requests.exceptions.RequestException as exc:
+            if attempt < 5:
+                print(f"  retrying {method} after {type(exc).__name__}"); time.sleep(10 * (attempt + 1)); continue
+            raise
+        if r.status_code in (429, 500, 502, 503, 504) and attempt < 5:
+            time.sleep(10 * (attempt + 1)); continue
         break
     if r.status_code not in ok:
         print(f"ERROR {method} {path} -> HTTP {r.status_code}")
@@ -93,17 +98,25 @@ def upload_set(lid, display, folder):
     files = sorted(folder.glob("*.png"))
     if len(files) != 6: sys.exit(f"{folder} has {len(files)} PNGs, expected 6")
     existing = {s["attributes"]["screenshotDisplayType"]: s for s in sets_of(lid)}
+    ids = []
     if display in existing:
         sid = existing[display]["id"]
         old = shots(sid)
-        print(f"{display}: deleting {len(old)} existing screenshots from this set only")
-        for o in old: call("DELETE", f"/v1/appScreenshots/{o['id']}")
+        have = sorted(o["attributes"].get("fileName") for o in old)
+        bad = [o for o in old if (o["attributes"].get("assetDeliveryState") or {}).get("state") == "FAILED"]
+        if have == [f.name for f in files] and not bad:
+            print(f"{display}: already holds these 6 files; only checking processing and order")
+            byname = {o["attributes"]["fileName"]: o["id"] for o in old}
+            ids = [byname[f.name] for f in files]
+            files = []
+        else:
+            print(f"{display}: deleting {len(old)} existing screenshots from this set only")
+            for o in old: call("DELETE", f"/v1/appScreenshots/{o['id']}")
     else:
         print(f"{display}: creating set")
         sid = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets",
             "attributes": {"screenshotDisplayType": display},
             "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": lid}}}}})["data"]["id"]
-    ids = []
     for f in files:
         data = f.read_bytes()
         res = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots",
@@ -112,7 +125,7 @@ def upload_set(lid, display, folder):
         for op in res["attributes"]["uploadOperations"]:
             hdrs = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
             chunk = data[op["offset"]: op["offset"] + op["length"]]
-            r = requests.request(op["method"], op["url"], data=chunk, headers=hdrs, timeout=120)
+            r = requests.request(op["method"], op["url"], data=chunk, headers=hdrs, timeout=180)
             if r.status_code >= 300: sys.exit(f"Upload of {f.name} failed: HTTP {r.status_code}")
         call("PATCH", f"/v1/appScreenshots/{res['id']}", {"data": {"type": "appScreenshots", "id": res["id"],
             "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
