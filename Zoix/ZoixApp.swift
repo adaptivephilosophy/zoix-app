@@ -14,7 +14,13 @@ struct ZoixApp: App {
         WindowGroup {
             RootView()
                 .onOpenURL { url in
-                    _ = PushRuntime.handleOpenURL(url)
+                    if !ReferralRuntime.open(url) {
+                        _ = PushRuntime.handleOpenURL(url)
+                    }
+                }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    guard let url = activity.webpageURL else { return }
+                    _ = ReferralRuntime.open(url)
                 }
         }
     }

@@ -4,6 +4,7 @@ import UIKit
 struct NotificationSettingsView: View {
     var controller: NotificationController
     var push: RemotePushController
+    var referral: ReferralModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var accountBusy = false
@@ -17,6 +18,7 @@ struct NotificationSettingsView: View {
                 streakSection
                 encouragementSection
                 foundationSection
+                referralSection
             }
             .scrollContentBackground(.hidden)
             .background(ZoixPalette.background)
@@ -135,6 +137,7 @@ struct NotificationSettingsView: View {
                     accountBusy = true
                     Task {
                         await push.signOut()
+                        await referral.load(isSignedIn: push.isSignedIn)
                         accountBusy = false
                     }
                 }
@@ -148,6 +151,7 @@ struct NotificationSettingsView: View {
                     accountBusy = true
                     Task {
                         await push.signIn()
+                        await referral.load(isSignedIn: push.isSignedIn)
                         accountBusy = false
                     }
                 }
@@ -173,6 +177,24 @@ struct NotificationSettingsView: View {
                 .foregroundStyle(ZoixPalette.primaryText)
         } footer: {
             footer(push.isConfigured ? NotificationCopy.foundationFooter : NotificationCopy.foundationUnavailableFooter)
+        }
+    }
+
+    private var referralSection: some View {
+        Section {
+            NavigationLink {
+                ReferralView(model: referral, push: push)
+            } label: {
+                Text(ReferralCopy.screenTitle)
+                    .foregroundStyle(ZoixPalette.primaryText)
+            }
+            .listRowBackground(ZoixPalette.background)
+            .accessibilityIdentifier("settings-referral")
+        } header: {
+            Text("Referral")
+                .foregroundStyle(ZoixPalette.primaryText)
+        } footer: {
+            footer(ReferralCopy.settingsFooter)
         }
     }
 

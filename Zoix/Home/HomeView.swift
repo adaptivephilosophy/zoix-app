@@ -6,6 +6,7 @@ struct HomeView: View {
     @Binding var tab: AppTab
     var notifications: NotificationController
     var push: RemotePushController
+    var referral: ReferralModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var showSettings = false
 
@@ -50,7 +51,7 @@ struct HomeView: View {
             }
             .donateButton()
             .sheet(isPresented: $showSettings) {
-                NotificationSettingsView(controller: notifications, push: push)
+                NotificationSettingsView(controller: notifications, push: push, referral: referral)
             }
             .zoixScreen()
         }
