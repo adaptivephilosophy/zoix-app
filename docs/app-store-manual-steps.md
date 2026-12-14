@@ -4,7 +4,19 @@
 
 **English:** The [App Store metadata](../.github/workflows/appstore.yml) workflow uploads the listing text, the screenshots, and the age-rating answers, and it attaches the latest processed build. It does not submit for review unless `submit` is turned on. The steps below stay in the App Store Connect website, or in the GitHub repository settings.
 
-Checked 18 November 2026 against the app source, https://zoix.ai, and the public article feed.
+Checked 18 November 2026 against the app source, https://zoix.ai, and the public article feed. The 1.0.3 scope check below was added 14 December 2026.
+
+## 1.0.3 scope
+
+These items were reviewed against the app source. Marketing version stays 1.0.2 until a release is cut. This note does not submit the app.
+
+- **Issues #10 and #11 are not Zoix bugs.** A search of this repository finds no session recording, no MP3 export, no "Share MP3" control, no intervention model, and no break timer. Those features are in PsyTrack (`apsoftwaredev/psytrack`): `PsyTrack/PsyTrack/Views/SessionRecordingSection.swift` (Export MP3 and Share MP3) and `PsyTrack/PsyTrack/Models/Intervention.swift` with `BreakInterval.swift`. They were not added here. They should come off the Zoix 1.0.3 milestone.
+- **Referrals (#12).** Counts, the share link `https://zoix.ai/r/CODE`, and redeem-after-sign-in are in the app. Apple's offer-code sheet stays off: `ReferralRewardPolicy.current.subscriptionsEnabled` is false because there is no subscription. Daniel still serves the Apple App Site Association file and turns on Associated Domains (section 5b).
+- **Remote messages (#9).** After notification permission, a configured build registers for remote notifications, subscribes to `zoix-all`, and calls `registerDeviceToken` / `unregisterDeviceToken` while signed in. The real `GoogleService-Info.plist` is still not in git.
+- **In-app copy.** SwiftUI strings in `Zoix/` do not say the app is free. The store description and promotional text still say that, because the listing price is Free. That listing text was left as it is.
+- **Privacy manifest.** `Zoix/PrivacyInfo.xcprivacy` declares email, device ID (the push token), and user ID (the referral code). Each is linked to the user, for app functionality, and not used to track.
+- **Open TODO.** `Zoix/Words/WordOfTheDayParser.swift` still waits for a public foundation feed. The Transparent Language feed stays. No private API was added.
+- **Sign in with Apple** is still not in the app. If Sign in with Google ships, guideline 4.8 is a separate follow-up.
 
 ## What the workflow already sends
 
