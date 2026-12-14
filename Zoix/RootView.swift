@@ -18,7 +18,14 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            HomeView(browser: browser, words: words, tab: $tab, notifications: notifications, push: push)
+            HomeView(
+                browser: browser,
+                words: words,
+                tab: $tab,
+                notifications: notifications,
+                push: push,
+                referral: ReferralRuntime.model
+            )
                 .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.home)
             UpdatesView(store: articles)
@@ -60,6 +67,12 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: explainerPresented) {
             NotificationExplainerView(controller: notifications)
+        }
+        .task {
+            await ReferralRuntime.model.load(isSignedIn: push.isSignedIn)
+        }
+        .onChange(of: push.isSignedIn) { _, signedIn in
+            Task { await ReferralRuntime.model.load(isSignedIn: signedIn) }
         }
         .onChange(of: push.tabNonce) { _, _ in
             if let requested = push.requestedTab {

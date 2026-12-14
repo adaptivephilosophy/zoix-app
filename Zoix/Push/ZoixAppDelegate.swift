@@ -34,6 +34,21 @@ final class ZoixAppDelegate: NSObject, UIApplicationDelegate {
         open url: URL,
         options _: [UIApplication.OpenURLOptionsKey: Any] = [:]
     ) -> Bool {
-        PushRuntime.handleOpenURL(url)
+        if ReferralRuntime.open(url) {
+            return true
+        }
+        return PushRuntime.handleOpenURL(url)
+    }
+
+    func application(
+        _ application: UIApplication,
+        continue userActivity: NSUserActivity,
+        restorationHandler _: @escaping ([UIUserActivityRestoring]?) -> Void
+    ) -> Bool {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              let url = userActivity.webpageURL else {
+            return false
+        }
+        return ReferralRuntime.open(url)
     }
 }
