@@ -1,0 +1,56 @@
+name: App Store version 1.0.1 (no submit)
+
+# Creates version 1.0.1 if missing, sets en-US keywords, and replaces only the
+# iPhone 6.7" and 5.5" screenshot sets. Never submits for review, never builds.
+# Reuses ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_P8. Adds no secrets.
+on:
+  push:
+    branches: [metadata/v1.0.1-keywords]
+    paths:
+      - .github/workflows/appstore-1.0.1.yml
+      - scripts/asc_prepare_1_0_1.py
+      - store-assets/v1.0.1/**
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "apply or read"
+        default: read
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appstore-metadata
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: pip install --quiet "pyjwt[crypto]" requests
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          echo "::add-mask::$ASC_KEY_ID"
+          echo "::add-mask::$ASC_ISSUER_ID"
+          python3 scripts/install-asc-key.py
+      - name: Prepare version 1.0.1
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/asc_prepare_1_0_1.py "${{ github.event.inputs.mode || 'apply' }}"
+      - name: Read back
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/asc_prepare_1_0_1.py read
+      - name: Remove API key
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/private_keys"
