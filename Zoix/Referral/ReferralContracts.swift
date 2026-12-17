@@ -136,13 +136,13 @@ final class UserDefaultsReferralStore: ReferralCodeStoring {
 /// Turns callable JSON into the types above. Firebase is not involved.
 enum ReferralPayload {
     static func profile(from data: Any) -> ReferralProfile? {
-        guard let json = data as? [String: Any] else { return nil }
+        guard let json = object(data) else { return nil }
         guard let code = string(json["code"]), ReferralLink.isValidCode(code) else { return nil }
         guard let serverURL = string(json["shareUrl"]),
               let shareURL = ReferralLink.canonicalShareURL(code: code, server: serverURL) else {
             return nil
         }
-        guard let statsJSON = json["stats"] as? [String: Any], let stats = stats(from: statsJSON) else {
+        guard let statsValue = json["stats"], let statsJSON = object(statsValue), let stats = stats(from: statsJSON) else {
             return nil
         }
         return ReferralProfile(
@@ -154,7 +154,7 @@ enum ReferralPayload {
     }
 
     static func redemption(from data: Any) -> ReferralRedemption? {
-        guard let json = data as? [String: Any] else { return nil }
+        guard let json = object(data) else { return nil }
         guard let accepted = bool(json["accepted"]), let alreadyRedeemed = bool(json["alreadyRedeemed"]) else {
             return nil
         }
@@ -191,27 +191,54 @@ enum ReferralPayload {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    /// Swift dictionaries are invariant, so `[String: NSNumber]` does not cast to
+    /// `[String: Any]`. Callable JSON also arrives as `NSDictionary`. Both are
+    /// the same object the contract describes.
+    private static func object(_ value: Any?) -> [String: Any]? {
+        if let json = value as? [String: Any] {
+            return json
+        }
+        if let numbers = value as? [String: NSNumber] {
+            return numbers.mapValues { $0 }
+        }
+        guard let raw = value as? NSDictionary else { return nil }
+        var json: [String: Any] = [:]
+        json.reserveCapacity(raw.count)
+        for key in raw.allKeys {
+            guard let key = key as? String else { return nil }
+            json[key] = raw[key]
+        }
+        guard json.count == raw.count else { return nil }
+        return json
+    }
+
     private static func bool(_ value: Any?) -> Bool? {
+        if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() {
+            return number.boolValue
+        }
         if let value = value as? Bool { return value }
         return nil
     }
 
+    /// Firebase sends JSON numbers as `NSNumber`. `0` and `1` also bridge to
+    /// `Bool`, so a boolean check has to use the Core Foundation type.
     private static func wholeNumber(_ value: Any?) -> Int? {
-        if value is Bool { return nil }
+        if let number = value as? NSNumber {
+            if CFGetTypeID(number) == CFBooleanGetTypeID() { return nil }
+            return whole(number.doubleValue)
+        }
         if let value = value as? Int {
             return value >= 0 ? value : nil
         }
         if let value = value as? Double {
-            guard value.rounded() == value, value >= 0, value <= Double(Int.max) else { return nil }
-            return Int(value)
-        }
-        if let value = value as? NSNumber {
-            let exact = value.doubleValue.rounded() == value.doubleValue
-            let number = value.intValue
-            guard exact, number >= 0 else { return nil }
-            return number
+            return whole(value)
         }
         return nil
+    }
+
+    private static func whole(_ value: Double) -> Int? {
+        guard value.rounded() == value, value >= 0, value <= Double(Int.max) else { return nil }
+        return Int(value)
     }
 }
 
