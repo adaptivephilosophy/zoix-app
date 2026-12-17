@@ -13,6 +13,7 @@
 - **Mot du jour.** Mot français et sens anglais. Le fil public de Transparent Language est essayé en premier. Sinon, une liste enregistrée dans l'application est utilisée. Le mot de cette liste change à minuit, heure du Pacifique.
 - **Faire un don.** Ouvre `https://www.paypal.com/ncp/payment/7LP669JW6TBYW` dans Safari. L'application ne touche pas aux cartes ni aux paiements.
 - **Rappels.** Notifications locales, seulement sur l'appareil. Un rappel quotidien, à 18 h sauf changement, indique le mot français du jour et les nouveaux textes dans Nouvelles. L'application n'a pas d'éditeur d'écriture. Une alerte de série compte les jours d'ouverture consécutifs et ne part pas un jour déjà ouvert. Des encouragements courts, au plus un par jour, sont désactivés par défaut. Si les notifications sont autorisées, la fondation peut aussi envoyer un message de temps en temps. L'engrenage de l'accueil ouvre les réglages.
+- **Parrainage.** Dans Réglages, un membre connecté voit son code et peut le partager : `https://zoix.ai/r/CODE`. Le code est créé une fois, côté serveur, au premier appel. Un lien ouvert avant la connexion est gardé sur l'appareil, puis enregistré après la connexion. Il n'y a pas d'abonnement : les décomptes sont gardés, et la feuille de codes d'offre d'Apple n'est pas ouverte.
 
 **English:**
 
@@ -21,6 +22,7 @@
 - **Word of the day.** A French word and an English meaning. The public Transparent Language feed is tried first. Otherwise a list saved in the app is used. That saved word changes at midnight Pacific Time.
 - **Donate.** Opens `https://www.paypal.com/ncp/payment/7LP669JW6TBYW` in Safari. The app does not handle cards or payments.
 - **Reminders.** Local notifications, on the device only. A daily reminder, at 6:00 PM unless the time is changed, points to today's French word and the new writing in Updates. The app has no writing editor. A streak alert counts consecutive days the app is opened and is not sent on a day it was already opened. Short encouragement, at most one a day, is off unless it is turned on. If notifications are allowed, the foundation can also send an occasional message. The gear on Home opens Settings.
+- **Referral.** In Settings, a signed-in member sees their code and can share `https://zoix.ai/r/CODE`. The code is created once, on the server, the first time it is asked for. A link opened before sign-in stays on the device, then is recorded after sign-in. There is no subscription: the counts are kept, and Apple's offer-code sheet is not opened.
 
 ## Identité / Identity
 
@@ -117,7 +119,7 @@ The public pages are [`docs/privacy.html`](docs/privacy.html) and [`docs/support
 1. Le compte Apple Developer de l'équipe qui publie Zoix est actif. Le Account Holder a accepté le contrat Apple Developer en cours.
 2. Dans le dépôt GitHub : Settings → Secrets and variables → Actions. Créer `APPLE_TEAM_ID` avec les 10 caractères indiqués sur [developer.apple.com/account](https://developer.apple.com/account) (Membership details). Une variable ou un secret convient. Le secret déjà ajouté suffit.
 3. Vérifier que `ASC_KEY_ID`, `ASC_ISSUER_ID` et `ASC_KEY_P8` sont présents et non expirés. La clé a le rôle **Admin** (accès aux certificats et aux profils). Un rôle App Manager peut envoyer un build, mais ne peut en général pas créer le certificat de distribution. La signature dans le nuage a besoin de ce droit. `ASC_KEY_P8` est le texte PEM du fichier `.p8`, pas une version encodée sans les lignes BEGIN / END.
-4. Enregistrer l'App ID explicite `ai.zoix.app`. Activer la capacité **Push Notifications**. Les messages à distance en ont besoin. Les rappels locaux, eux, n'en ont pas besoin. Pas d'achats intégrés, pas de domaines associés. Après avoir activé Push, régénérer les profils de signature utilisés par CI et par TestFlight. Cette pull request ne modifie ni les workflows ni les secrets. La première archive peut créer l'identifiant si la clé y est autorisée. Sinon, le créer dans Certificates, Identifiers & Profiles.
+4. Enregistrer l'App ID explicite `ai.zoix.app`. Activer la capacité **Push Notifications**. Les messages à distance en ont besoin. Les rappels locaux, eux, n'en ont pas besoin. Pas d'achats intégrés. Activer aussi **Associated Domains** avec `applinks:zoix.ai`, pour les liens `https://zoix.ai/r/CODE`. Le site doit servir `apple-app-site-association`. Les codes d'offre App Store attendent un abonnement : ils ne sont pas actifs dans cette version. Après avoir activé Push et Associated Domains, régénérer les profils de signature utilisés par CI et par TestFlight. Cette pull request ne modifie ni les workflows ni les secrets. La première archive peut créer l'identifiant si la clé y est autorisée. Sinon, le créer dans Certificates, Identifiers & Profiles.
 5. Dans App Store Connect, la fiche `ai.zoix.app` doit exister (SKU **zoix-ios**, langue principale anglais). Le workflow App Store enregistre le nom public **Zoix.ai**, ou **Zoix.ai - Adaptive Philosophy** si le premier est pris. La création de la fiche, si elle manque, reste manuelle.
 6. Accepter le contrat Free Apps (Agreements, Tax, and Banking). Le contrat Paid Apps n'est pas nécessaire : l'app est gratuite et n'a pas d'achat intégré. Ne pas décrire la fondation comme une organisation 501(c)(3) ni comme exonérée d'impôt dans la fiche, les captures ou les notes de revue. La reconnaissance IRS est en attente.
 7. Confidentialité de l'app : ne pas répondre **Data Not Collected**. Déclarer l'adresse électronique (connexion Google facultative, liée à l'utilisateur, fonctionnalité de l'app, pas de suivi) et l'identifiant de l'appareil (jeton de notification, même usage). URL de politique : `https://adaptivephilosophy.github.io/zoix-app/privacy.html` ([`docs/privacy.html`](docs/privacy.html)), une fois GitHub Pages activé sur `main` / `docs`. Chiffrement : l'app n'utilise que HTTPS standard et déclare `ITSAppUsesNonExemptEncryption` à faux. Si App Store Connect pose encore la question, répondre que l'app n'utilise pas de chiffrement non exempté. La classification d'âge n'est pas 4+ : voir [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
@@ -132,7 +134,7 @@ Contact public, si la fiche en a besoin : DanBoice@adaptivephilosophy.foundation
 1. The Apple Developer account for the team that will ship Zoix is active. The Account Holder has accepted the current Apple Developer Program License Agreement.
 2. In the GitHub repository: Settings → Secrets and variables → Actions. Create `APPLE_TEAM_ID` with the 10 characters shown at [developer.apple.com/account](https://developer.apple.com/account) (Membership details). A variable or a secret works. The secret that is already there is enough.
 3. Confirm `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_P8` are present and not expired. The key needs the **Admin** role (access to certificates and profiles). An App Manager key can upload a build, but usually cannot create the distribution certificate. Cloud signing needs that access. `ASC_KEY_P8` is the PEM text of the `.p8` file, not a copy that dropped the BEGIN / END lines.
-4. Register the explicit App ID `ai.zoix.app` and turn on the **Push Notifications** capability. Remote messages need it. Local reminders do not. No in-app purchase and no associated domains. After Push is enabled, regenerate the signing profiles used by CI and by TestFlight. This pull request does not change the workflows or the secrets. The first archive may create the ID if the key is allowed to. Otherwise create it in Certificates, Identifiers & Profiles.
+4. Register the explicit App ID `ai.zoix.app` and turn on the **Push Notifications** capability. Remote messages need it. Local reminders do not. No in-app purchase. Also turn on **Associated Domains** with `applinks:zoix.ai`, for links `https://zoix.ai/r/CODE`. The website must serve `apple-app-site-association`. App Store offer codes wait until a subscription exists; they are not active in this version. After Push and Associated Domains are enabled, regenerate the signing profiles used by CI and by TestFlight. This pull request does not change the workflows or the secrets. The first archive may create the ID if the key is allowed to. Otherwise create it in Certificates, Identifiers & Profiles.
 5. In App Store Connect, the `ai.zoix.app` record must exist (SKU **zoix-ios**, primary language English). The App Store workflow saves the public name **Zoix.ai**, or **Zoix.ai - Adaptive Philosophy** if the first name is taken. Creating the record, if it is missing, stays a manual step.
 6. Accept the Free Apps agreement (Agreements, Tax, and Banking). The Paid Apps agreement is not required: the app is free and has no in-app purchase. Do not describe the foundation as a 501(c)(3) or as tax-exempt in the listing, screenshots, or review notes. IRS recognition is pending.
 7. App Privacy: do not answer **Data Not Collected**. Declare Email Address (optional Google sign-in, linked to the user, app functionality, not used for tracking) and Device ID (the push token, same use). Privacy policy URL: `https://adaptivephilosophy.github.io/zoix-app/privacy.html` ([`docs/privacy.html`](docs/privacy.html)), once GitHub Pages is turned on for `main` / `docs`. Encryption: the app uses only standard HTTPS and sets `ITSAppUsesNonExemptEncryption` to false. If App Store Connect still asks, answer that the app does not use non-exempt encryption. The age rating is not 4+: see [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
@@ -219,6 +221,62 @@ After notification permission, the app calls `registerForRemoteNotifications`, p
 A message whose data contains `link` (an https URL) opens in the in-app browser. A gift or payment link opens in Safari, outside the app. `tab` (`home`, `updates`, or `word`) switches tabs.
 
 If Sign in with Google ships, App Store guideline 4.8 likely also requires Sign in with Apple. That is not in this change. It is a follow-up.
+
+## Parrainage / Referral
+
+**Français :** Le code de parrainage est créé par une Cloud Function, pas par l'application. L'application ne lit pas Firestore et n'y écrit pas.
+
+Les fonctions sont dans `apsoftwaredev/adaptive-philosophy`, codebase `push`, région `us-central1`, le même projet que `registerDeviceToken`. Chaque appel exige un utilisateur Firebase Auth.
+
+- `getOrCreateReferralCode()` crée le code une seule fois pour ce membre, puis le renvoie. Le premier appel a lieu à la connexion, et encore à l'ouverture de l'écran Parrainage.
+- `getReferralStats()` renvoie le même objet, sans créer de code. L'écran l'utilise pour rafraîchir les nombres.
+- `redeemReferral({ code })` enregistre le membre connecté comme filleul de ce code.
+
+Les deux premières renvoient :
+
+```json
+{
+  "code": "AB12CD",
+  "shareUrl": "https://zoix.ai/r/AB12CD",
+  "stats": { "friendsReferred": 0, "rewardsEarned": 0, "pendingRewards": 0 },
+  "offerCode": null
+}
+```
+
+`code` : 4 à 32 lettres ou chiffres ASCII. `shareUrl` doit viser ce même code. Les trois nombres sont des entiers positifs ou nuls. `offerCode` peut manquer, être `null`, ou être un code d'offre App Store. L'application partage toujours `https://zoix.ai/r/CODE`.
+
+`redeemReferral` renvoie `{ "accepted": true, "alreadyRedeemed": false, "offerCode": null }`. Un code inconnu, mal formé, ou le code du membre lui-même : erreur `invalid-argument` ou `not-found`. Un second essai pour le même compte réussit avec `alreadyRedeemed: true`.
+
+Un lien `https://zoix.ai/r/CODE` (ou `www.zoix.ai`) est gardé sur l'appareil jusqu'à la connexion, puis `redeemReferral` est appelé. Le fichier d'entitlements contient `applinks:zoix.ai`. Le site doit servir `https://zoix.ai/.well-known/apple-app-site-association` pour que le lien ouvre l'application. Sans ce fichier, le lien s'ouvre dans le navigateur. L'application accepte quand même l'URL si iOS la lui donne.
+
+`ReferralRewardPolicy.current.subscriptionsEnabled` est `false`. Zoix n'a pas d'abonnement et pas d'achat intégré. Les décomptes (amis, récompenses) fonctionnent. La feuille `.offerCodeRedemption` n'est pas présentée. Elle le sera quand un abonnement existera dans App Store Connect et que ce drapeau passera à `true`. Le détail pour Daniel est dans [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
+
+**English:** The referral code is created by a Cloud Function, not by the app. The app does not read or write Firestore.
+
+The functions live in `apsoftwaredev/adaptive-philosophy`, codebase `push`, region `us-central1`, the same project as `registerDeviceToken`. Every call requires a Firebase Auth user.
+
+- `getOrCreateReferralCode()` creates the code once for that member, then returns it. The first call runs at sign-in, and again when the Referral screen opens.
+- `getReferralStats()` returns the same object and does not create a code. The screen uses it to refresh the counts.
+- `redeemReferral({ code })` records the signed-in member as referred by that code.
+
+The first two return:
+
+```json
+{
+  "code": "AB12CD",
+  "shareUrl": "https://zoix.ai/r/AB12CD",
+  "stats": { "friendsReferred": 0, "rewardsEarned": 0, "pendingRewards": 0 },
+  "offerCode": null
+}
+```
+
+`code` is 4 to 32 ASCII letters or digits. `shareUrl` must name that same code. The three counts are integers, zero or greater. `offerCode` may be omitted, null, or an App Store offer code. The app always shares `https://zoix.ai/r/CODE`.
+
+`redeemReferral` returns `{ "accepted": true, "alreadyRedeemed": false, "offerCode": null }`. An unknown code, a malformed code, or the member's own code is an `invalid-argument` or `not-found` error. A second attempt for the same account succeeds with `alreadyRedeemed: true`.
+
+An `https://zoix.ai/r/CODE` link (or `www.zoix.ai`) is kept on the device until sign-in, then `redeemReferral` is called. The entitlements include `applinks:zoix.ai`. The website must serve `https://zoix.ai/.well-known/apple-app-site-association` for the link to open the app. Without that file, the link opens in the browser. The app still accepts the URL if iOS delivers it.
+
+`ReferralRewardPolicy.current.subscriptionsEnabled` is `false`. Zoix has no subscription and no in-app purchase. The counts (friends, rewards) still work. The `.offerCodeRedemption` sheet is not presented. It will be presented when a subscription exists in App Store Connect and that flag is turned on. Daniel's steps are in [`docs/app-store-manual-steps.md`](docs/app-store-manual-steps.md).
 
 ## Divulgation IA / AI Disclosure
 

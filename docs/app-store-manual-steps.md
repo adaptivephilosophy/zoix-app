@@ -52,7 +52,7 @@ The lane sets the price to Free from the USA price point and turns on every terr
 
 ## 5. App Privacy
 
-Do not publish **Data Not Collected**. Remote messages and optional Google sign-in collect two kinds of data. The privacy manifest in the app declares them. With `submit` on, an unpublished privacy label stops the workflow before review. The App Store lane does not publish an empty "not collected" label.
+Do not publish **Data Not Collected**. Remote messages, optional Google sign-in, and referral codes collect the data types below. The privacy manifest in the app declares them. With `submit` on, an unpublished privacy label stops the workflow before review. The App Store lane does not publish an empty "not collected" label.
 
 | Question | Answer |
 | --- | --- |
@@ -60,6 +60,7 @@ Do not publish **Data Not Collected**. Remote messages and optional Google sign-
 | Tracking | No. There is no advertising identifier, no tracking domain, and no analytics kit. Firebase Analytics is not linked. |
 | Email Address | Collected. Linked to the user. App functionality. Not used to track. Optional Sign in with Google. |
 | Device ID | Collected. The push token. Linked to the user when someone is signed in. App functionality. Not used to track. Firebase Cloud Messaging (Google) holds the token so a message can be delivered. |
+| User ID | Collected when someone signs in. The referral code stored with the account in Firestore. Linked to the user. App functionality. Not used to track. |
 | Contact info other than email, health, financial info, location, contacts, user content, browsing history, search history, purchases, usage data, diagnostics | Do not declare these. |
 
 What the app actually does:
@@ -71,15 +72,24 @@ What the app actually does:
 - Mot du jour requests https://wotd.transparent.com/rss/fr-widget.xml and sends only the User-Agent `Zoix/1.0 (iOS)`.
 - The last article list and the last word are stored in the app's cache directory on the device. They are not uploaded.
 - Donate, the privacy link, and mailto open in Safari, outside the app. Card numbers and payments never enter Zoix.
-- Reminder settings and the streak count stay on the device.
+- Reminder settings and the streak count stay on the device. A referral code from a link stays on the device until sign-in, then the app sends that code to the referral function. The member's own code and the referral counts are stored with the account in Firestore.
 
-Those servers still see the device's IP address as part of ordinary HTTPS. Apple does not treat that as collected data when the developer does not store it as an identifier. If zoix.ai, the article host, or Transparent Language later adds analytics, or if the foundation starts logging identifiers beyond the push token and the optional email, these answers have to change before the next release. The web view loads the foundation's own site, so analytics added to zoix.ai would count.
+Those servers still see the device's IP address as part of ordinary HTTPS. Apple does not treat that as collected data when the developer does not store it as an identifier. If zoix.ai, the article host, or Transparent Language later adds analytics, or if the foundation starts logging identifiers beyond the push token, the optional email, and the referral code, these answers have to change before the next release. The web view loads the foundation's own site, so analytics added to zoix.ai would count.
 
 ## 5a. Push and signing profiles
 
 `Config/Zoix.entitlements` sets `aps-environment` to `development` for Debug. `Config/ZoixRelease.entitlements` sets it to `production` for Release, which is what TestFlight and the App Store archive. Turn on Push Notifications for the App ID `ai.zoix.app`, then regenerate the profiles CI and TestFlight use. This repository does not change GitHub workflows or secrets. A TestFlight archive fails until that capability is on the App ID.
 
 The real `GoogleService-Info.plist` is not in git. Put it at `Zoix/GoogleService-Info.plist` for Firebase project `apsoftwaredev-291304` and bundle ID `ai.zoix.app`. Copy `REVERSED_CLIENT_ID` into `Config/Info.plist`. The steps are in the README.
+
+## 5b. Referral links and offer codes
+
+The app tracks referrals now. It does not sell a subscription, and it does not present Apple's offer-code sheet.
+
+1. In Certificates, Identifiers & Profiles, turn on **Associated Domains** for the App ID `ai.zoix.app`. The entitlements already list `applinks:zoix.ai` (`Config/Zoix.entitlements` for Debug, `Config/ZoixRelease.entitlements` for Release). Regenerate the signing profiles CI and TestFlight use. This repository does not change GitHub workflows or secrets. A signed archive fails until that capability is on the App ID.
+2. Serve an Apple App Site Association file at `https://zoix.ai/.well-known/apple-app-site-association` (HTTPS, no redirect, `application/json`). It must name `TEAMID.ai.zoix.app` and the path `/r/*`. `TEAMID` is the 10-character Apple Team ID. Without this file, `https://zoix.ai/r/CODE` opens in the browser instead of the app. `www.zoix.ai` is accepted if iOS delivers that URL; the entitlement in this change is `applinks:zoix.ai` only.
+3. Do not create App Store offer codes, and do not accept the Paid Apps agreement, for this version. `ReferralRewardPolicy.current.subscriptionsEnabled` is `false` in `Zoix/Referral/ReferralContracts.swift`. When a subscription product exists, create the offer codes in App Store Connect, return `offerCode` from `getOrCreateReferralCode`, `getReferralStats`, and `redeemReferral`, and turn that flag on. The sheet is SwiftUI `.offerCodeRedemption`. On iOS 18 it does not prefill the code; the screen shows the code so it can be entered in Apple's sheet.
+4. In App Privacy, declare the referral code as User ID (linked, app functionality, not used to track), matching `Zoix/PrivacyInfo.xcprivacy`.
 
 ## 6. Age rating
 

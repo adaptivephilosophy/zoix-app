@@ -18,13 +18,16 @@ Sur l'appareil seulement, l'application garde :
 
 - la dernière liste d'articles publics (titre, étiquettes, dates, lien) pour pouvoir l'afficher sans réseau ;
 - le mot français du jour déjà reçu, pour le réafficher le même jour ;
-- les choix de rappels (activés ou non, et l'heure choisie) et le nombre de jours d'affilée où l'application a été ouverte.
+- les choix de rappels (activés ou non, et l'heure choisie) et le nombre de jours d'affilée où l'application a été ouverte ;
+- un code de parrainage ouvert depuis un lien, jusqu'à la connexion.
 
 Les réglages de rappel et le compteur de série restent dans l'appareil. L'application ne les envoie pas à la fondation.
 
 Si vous autorisez les notifications, Zoix inscrit cet appareil auprès de Firebase Cloud Messaging, un service de Google, pour que la fondation puisse envoyer un message de temps en temps. Le jeton de notification est conservé par Firebase. L'application s'abonne à un canal commun, afin qu'un message envoyé à tout le monde puisse arriver. Cet abonnement ne contient ni votre nom ni votre adresse électronique.
 
 La connexion avec Google est facultative, dans Réglages. Si vous vous connectez, Firebase Authentication reçoit l'adresse électronique du compte Google, et l'application envoie le jeton au projet Firebase `apsoftwaredev-291304`, pour qu'un message puisse être adressé à cette adresse. Le jeton est gardé avec l'adresse. La déconnexion retire ce jeton. L'adresse n'est pas utilisée pour la publicité et n'est pas vendue.
+
+Si vous vous connectez, l'application demande aussi un code de parrainage. Il est créé une seule fois et gardé avec votre profil dans Firestore, dans le même projet Firebase. Le nombre d'amis parrainés et les récompenses comptées sont gardés au même endroit. Un lien `https://zoix.ai/r/CODE` ouvert avant la connexion reste sur l'appareil, puis est envoyé pour être enregistré. Ce code n'est pas utilisé pour la publicité et n'est pas vendu.
 
 Les rappels locaux restent programmés par iOS sur l'appareil. Si vous refusez les notifications, l'application n'inscrit pas de jeton.
 
@@ -59,13 +62,16 @@ On the device only, the app keeps:
 
 - the last list of public articles (title, tags, dates, and link) so the list can open offline;
 - the French word of the day it already received, so it can show that word again on the same day;
-- notification choices (on or off, and the chosen time) and how many days in a row the app has been opened.
+- notification choices (on or off, and the chosen time) and how many days in a row the app has been opened;
+- a referral code from a link you opened, until you sign in.
 
 The reminder settings and the streak count stay on the device. The app does not send them to the foundation.
 
 If you allow notifications, Zoix registers this device with Firebase Cloud Messaging, which is operated by Google, so the foundation can send an occasional message. The push token is held by Firebase. The app subscribes to one broadcast channel so a message sent to everyone can arrive. That subscription does not include your name or email.
 
 Sign in with Google is optional, from Settings. If you sign in, Firebase Authentication receives the email address of the Google account, and the app sends the push token to the Firebase project `apsoftwaredev-291304` so a message can be addressed to that email. The token is stored with the email. Signing out removes that token. The email is not used for advertising and is not sold.
+
+If you sign in, the app also asks for a referral code. The code is created once and stored with your profile in Firestore, in the same Firebase project. The count of friends referred and the counted rewards are stored there too. A link `https://zoix.ai/r/CODE` opened before sign-in stays on the device, then is sent so it can be recorded. The code is not used for advertising and is not sold.
 
 Local reminders are still scheduled by iOS on the device. If you decline notifications, the app does not register a push token.
 
